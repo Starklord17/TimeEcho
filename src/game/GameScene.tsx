@@ -9,7 +9,7 @@ import { Echo } from '../echo/Echo'
 import { Physics } from '@react-three/rapier'
 import { Player } from '../player/Player'
 import { PHYSICS_STEP } from '../player/PlayerController'
-import { DUSK2_PATH, relayArtPath } from '../levels/relayArt'
+import { relayArtPath } from '../levels/relayArt'
 import { useVisualAsset } from '../levels/useVisualAsset'
 import { validateEnvironmentAsset } from '../levels/environmentAsset'
 import { EnvironmentContext } from '../levels/environmentContext'
@@ -22,11 +22,11 @@ export function GameScene({ levelId }: { levelId: LevelId }) {
   const pilot = import.meta.env.DEV
     ? relayArtPath(levelId, window.location.search)
     : null
-  const dusk = import.meta.env.DEV && pilot === DUSK2_PATH
+  const dusk = levelId === 'relay' && pilot === null
   const validateEnvironment = useCallback(
     (scene: Parameters<typeof validateEnvironmentAsset>[0]) => {
       validateEnvironmentAsset(scene, levelId)
-      if (import.meta.env.DEV && dusk) duskRotors(scene)
+      if (dusk) duskRotors(scene)
     },
     [levelId, dusk],
   )
@@ -42,9 +42,7 @@ export function GameScene({ levelId }: { levelId: LevelId }) {
       {environment ? (
         <>
           <primitive object={environment} dispose={null} />
-          {import.meta.env.DEV && dusk && (
-            <DuskEffects scene={environment} runtime={puzzle} />
-          )}
+          {dusk && <DuskEffects scene={environment} runtime={puzzle} />}
           <EnvironmentLighting
             levelId={levelId}
             loop={loop}

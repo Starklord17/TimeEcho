@@ -93,11 +93,13 @@ The last step builds the game and checks the production import graph, size
 budgets and approved GLBs. It also checks that the development Relay selector
 is absent. The workflow has read-only repository access and does not deploy.
 
+Relay ships with [animated Dusk 2](RELAY.md#dusk-2-architecture) by default. Select Relay without a query string. No Lumen installation or private recipes are needed to build or play.
+
 The default suite covers the shipped room, [Relay HUD resets](RELAY.md#relay-status-and-camera-clearance), rotor validation and camera clearance during door travel.
-The [Relay pilot checks](RELAY.md#h7--local-lumen-pilot) require private GLBs
+The optional [Relay pilot checks](RELAY.md#h7--local-lumen-pilot) require private GLBs
 and are skipped in CI. Run `CHECK_RELAY_PILOT=1 pnpm test` with Classic and
-Neon, or `CHECK_RELAY_DUSK=1 pnpm test` to check all four exports including
-[Dusk](RELAY.md#dusk-material-review) and [animated Dusk 2](RELAY.md#dusk-2-architecture).
+Neon, or `CHECK_RELAY_DUSK=1 pnpm test` to also compare the private
+[Dusk](RELAY.md#dusk-material-review) export. Dusk 2 runs in both suites and in CI.
 Use `pnpm format:check` for a separate formatting check and `pnpm preview` to
 inspect the production build locally.
 
@@ -106,5 +108,5 @@ inspect the production build locally.
 Editable sources, export scripts, runtime destinations, and asset contracts are
 documented in [assets/blender/README.md](assets/blender/README.md). The Echo uses a
 GLB model with a procedural fallback. Rooms, doors and pressure plates also load
-Blender GLBs asynchronously and retain procedural visuals if loading or validation
+GLBs asynchronously and retain procedural visuals if loading or validation
 fails. Collision geometry remains defined independently in the application.

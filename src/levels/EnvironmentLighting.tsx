@@ -27,13 +27,11 @@ export function EnvironmentLighting({
     const pulse = 1 + 0.025 * Math.sin((loop.elapsedSeconds * Math.PI) / 3)
     const runtime = duskRuntime?.current
     const progress =
-      import.meta.env.DEV && runtime instanceof RelayController
-        ? duskProgress(runtime)
-        : null
+      runtime instanceof RelayController ? duskProgress(runtime) : null
     lights.current.forEach((light, index) => {
       if (!light) return
       light.intensity = fixtures[index].watts * 0.075 * pulse
-      if (import.meta.env.DEV && progress) {
+      if (progress) {
         const front = fixtures[index].position[2] > 0
         const q = front ? progress.a : progress.b
         light.intensity *= 1 + 0.35 * q + 0.2 * progress.lift
@@ -59,7 +57,7 @@ export function EnvironmentLighting({
           distance={10}
           decay={2}
           color={
-            import.meta.env.DEV && duskRuntime
+            duskRuntime
               ? fixture.position[2] < 0
                 ? '#ffcc94'
                 : '#8de5f1'

@@ -1,4 +1,4 @@
-import { gate } from '../puzzle/duskMotion'
+import { gate, rotorAngle } from '../puzzle/duskMotion'
 import { DOOR_TRAVEL } from '../puzzle/PuzzleController'
 import { duskRotors } from './duskRotors'
 import { readFile } from 'node:fs/promises'
@@ -32,9 +32,7 @@ describe('development Relay selector', () => {
     expect(relayArtPath('relay', '?relayArt=dusk')).toBe(
       'output/relay-pilot/dusk.glb',
     )
-    expect(relayArtPath('relay', '?relayArt=dusk2')).toBe(
-      'output/relay-pilot/dusk2.glb',
-    )
+    expect(relayArtPath('relay', '?relayArt=dusk2')).toBeNull()
     for (const query of [
       '?relayArt=dusk&relayArt=neon',
       '',
@@ -54,7 +52,29 @@ describe('development Relay selector', () => {
   })
 })
 
+const shipped = 'public/models/environment/relay.glb'
+// Reference pivots and Classic palette from the original Blender export (a00c211).
+const pivots: Record<string, number[]> = {
+  Relay_amber: [0, 0.006, -14],
+  Relay_ceramic: [-9, 3.7, -15],
+  Relay_cyan: [-9.93, 1.15, 6],
+  Relay_diffuser: [-5, 3.388, 6],
+  Relay_floor: [-9, -0.012, -15],
+  Relay_recess: [0, -0.1625, 0],
+  Relay_structure: [0, 3.5, 10],
+}
 // Linear base RGB, metalness, roughness, linear emissive RGB, emission strength.
+const classicFactors: Record<string, number[]> = {
+  Relay_amber: [0.590619, 0.376262, 0.162029, 0.1, 0.55, 0, 0, 0, 1],
+  Relay_ceramic: [0.323143, 0.371238, 0.401978, 0.1, 0.65, 0, 0, 0, 1],
+  Relay_cyan: [0.119538, 0.391572, 0.439657, 0.1, 0.55, 0, 0, 0, 1],
+  Relay_diffuser: [
+    0.693872, 0.799103, 0.83077, 0, 0.4, 0.693872, 0.799103, 0.83077, 1,
+  ],
+  Relay_floor: [0.158961, 0.201556, 0.23074, 0.1, 0.7, 0, 0, 0, 1],
+  Relay_recess: [0.015209, 0.023153, 0.029557, 0, 0.8, 0, 0, 0, 1],
+  Relay_structure: [0.074214, 0.104616, 0.130136, 0.2, 0.65, 0, 0, 0, 1],
+}
 const neonFactors: Record<string, number[]> = {
   Relay_amber: [0.87, 0.23, 0.024, 0.28, 0.32, 1, 0.22, 0.018, 1],
   Relay_ceramic: [0.27, 0.345, 0.42, 0.38, 0.37, 0, 0, 0, 1],
@@ -94,8 +114,8 @@ async function load(path: string) {
   expect(animations).toHaveLength(0)
   scene.updateMatrixWorld(true)
   validateEnvironmentAsset(scene, 'relay')
-  if (path.endsWith('/dusk2.glb')) duskRotors(scene)
-  return staticRoom(scene, path.endsWith('/dusk2.glb') ? 11 : 7)
+  if (path === shipped) duskRotors(scene)
+  return staticRoom(scene, path === shipped ? 11 : 7)
 }
 
 function staticRoom(scene: Object3D, count = 7) {
@@ -147,6 +167,23 @@ it('keeps the production Relay camera path clear', async () => {
   ).toEqual([])
 })
 
+it('keeps both production rotors clear throughout charging and lift', async () => {
+  const room = await load(shipped)
+  const rings = duskRotors(room)
+  const sweep = new Group()
+  for (const pair of rings) for (const mesh of pair) sweep.add(mesh)
+  for (let frame = 0; frame <= 48; frame++) {
+    const charge = Math.min(1, frame / 32)
+    const lift = Math.max(0, (frame - 32) / 16)
+    rings.forEach((pair, i) => {
+      for (const mesh of pair)
+        mesh.rotation.z = rotorAngle(charge, lift, i === 0 ? 1 : -1)
+    })
+    sweep.updateMatrixWorld(true)
+    expect(cameraObstructions(sweep)).toEqual([])
+  }
+})
+
 it('detects the old ribs and front relief without private assets', () => {
   const room = new Group()
   for (const [x, z] of [
@@ -166,48 +203,54 @@ it('detects the old ribs and front relief without private assets', () => {
 it('rejects an extra mesh hidden under a material group', async () => {
   const room = await load('public/models/environment/relay.glb')
   room.children[0].add(new Mesh(new BoxGeometry()))
-  expect(() => staticRoom(room.parent!)).toThrow()
+  expect(() => staticRoom(room.parent!, 11)).toThrow()
 })
 
 const includeDusk = process.env.CHECK_RELAY_DUSK === '1'
-describe.runIf(process.env.CHECK_RELAY_PILOT === '1' || includeDusk)(
-  'local Relay pilot',
-  () => {
-    it.runIf(includeDusk)(
-      'changes only material factors from Neon to Dusk',
-      async () => {
-        async function withoutPalette(variant: string) {
-          const glb = await readFile(
-            relayArtPath('relay', '?relayArt=' + variant)!,
-          )
-          const end = 20 + glb.readUInt32LE(12)
-          const scene = JSON.parse(glb.toString('utf8', 20, end))
-          for (const material of scene.materials) {
-            delete material.emissiveFactor
-            const pbr = material.pbrMetallicRoughness
-            delete pbr.baseColorFactor
-            delete pbr.metallicFactor
-            delete pbr.roughnessFactor
-          }
-          return { scene, binary: glb.subarray(end) }
+const includePilot = process.env.CHECK_RELAY_PILOT === '1' || includeDusk
+describe('Relay exports', () => {
+  it.runIf(includeDusk)(
+    'changes only material factors from Neon to Dusk',
+    async () => {
+      async function withoutPalette(variant: string) {
+        const glb = await readFile(
+          relayArtPath('relay', '?relayArt=' + variant)!,
+        )
+        const end = 20 + glb.readUInt32LE(12)
+        const scene = JSON.parse(glb.toString('utf8', 20, end))
+        for (const material of scene.materials) {
+          delete material.emissiveFactor
+          const pbr = material.pbrMetallicRoughness
+          delete pbr.baseColorFactor
+          delete pbr.metallicFactor
+          delete pbr.roughnessFactor
         }
-        const neon = await withoutPalette('neon')
-        const dusk = await withoutPalette('dusk')
-        expect(dusk.scene).toEqual(neon.scene)
-        expect(dusk.binary.equals(neon.binary)).toBe(true)
-      },
-    )
-    for (const variant of includeDusk
-      ? ['v3', 'neon', 'dusk', 'dusk2']
-      : ['v3', 'neon']) {
-      it(`keeps both walls and the partition clear for the ${variant} camera`, async () => {
-        const room = await load(relayArtPath('relay', '?relayArt=' + variant)!)
-        expect(cameraObstructions(room)).toEqual([])
-      })
-
-      it(`checks the ${variant} room, material groups and clear doorway`, async () => {
-        const original = await load('public/models/environment/relay.glb')
-        const room = await load(relayArtPath('relay', '?relayArt=' + variant)!)
+        return { scene, binary: glb.subarray(end) }
+      }
+      const neon = await withoutPalette('neon')
+      const dusk = await withoutPalette('dusk')
+      expect(dusk.scene).toEqual(neon.scene)
+      expect(dusk.binary.equals(neon.binary)).toBe(true)
+    },
+  )
+  for (const variant of ['dusk2', 'v3', 'neon', 'dusk']) {
+    const production = variant === 'dusk2'
+    const path = production
+      ? shipped
+      : relayArtPath('relay', '?relayArt=' + variant)!
+    const enabled =
+      production || (variant === 'dusk' ? includeDusk : includePilot)
+    if (!production)
+      it.runIf(enabled)(
+        `keeps both walls and the partition clear for the ${variant} camera`,
+        async () => {
+          expect(cameraObstructions(await load(path))).toEqual([])
+        },
+      )
+    it.runIf(enabled)(
+      `checks the ${variant} room, material groups and clear doorway`,
+      async () => {
+        const room = await load(path)
         const parts = JSON.parse(
           await readFile('assets/blender/relay-art.json', 'utf8'),
         ) as {
@@ -240,12 +283,21 @@ describe.runIf(process.env.CHECK_RELAY_PILOT === '1' || includeDusk)(
             ).toBeLessThan(1e-5)
             const faces = mesh.geometry.index!.count / 3
             expect(faces).toBe(mesh.name.endsWith('cyan') ? 240 : 48)
+            const ref =
+              duskFactors[
+                mesh.name.endsWith('cyan') ? 'Relay_cyan' : 'Relay_diffuser'
+              ]
+            factors(mesh.material as MeshStandardMaterial).forEach((value, i) =>
+              expect(value).toBeCloseTo(ref[i], 5),
+            )
             triangles += faces
             continue
           }
-          const base = original.getObjectByName(mesh.name) as Mesh
-          expect(base).toBeInstanceOf(Mesh)
-          expect(base.position.distanceTo(mesh.position)).toBeLessThan(1e-5)
+          expect(
+            new Vector3()
+              .fromArray(pivots[mesh.name])
+              .distanceTo(mesh.position),
+          ).toBeLessThan(1e-5)
           const { index, attributes } = mesh.geometry
           triangles += index!.count / 3
           const positions = Array.from(new Set(index!.array), (i) =>
@@ -276,7 +328,7 @@ describe.runIf(process.env.CHECK_RELAY_PILOT === '1' || includeDusk)(
           expect(mat.side).toBe(DoubleSide)
           const ref =
             variant === 'v3'
-              ? factors(base.material as MeshStandardMaterial)
+              ? classicFactors[mat.name]
               : variant === 'dusk' || variant === 'dusk2'
                 ? duskFactors[mat.name]
                 : neonFactors[mat.name]
@@ -296,10 +348,10 @@ describe.runIf(process.env.CHECK_RELAY_PILOT === '1' || includeDusk)(
             )
             expect(ray.intersectObject(room, true)).toHaveLength(0)
           }
-      })
-    }
-  },
-)
+      },
+    )
+  }
+})
 
 it('keeps the animated door lights behind the near plane during travel', () => {
   const room = new Group()

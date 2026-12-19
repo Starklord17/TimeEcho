@@ -60,3 +60,10 @@ contract when creating the production model:
 
 Test opening, closing, doorway protection, pause, and session resets in the game
 before accepting the production model.
+
+## Relay
+
+The editable Blender room is a reference for the original 538 parts.
+`build_relay.py` exports `output/relay-blender-reference.glb`. The Three.js
+reference exporter writes `output/relay-three-reference.glb`. Both keep the
+[official Dusk 2 model](../../RELAY.md#dusk-2-architecture) intact.
