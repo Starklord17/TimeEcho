@@ -47,3 +47,43 @@ The deterministic Three.js exporter also writes relay-art.json, used by the Blen
 ## Detailed environment review
 
 The detailed GLB was reviewed in-game from spawn, including plate IDs, A/B phase signage, the exit and the full floor/ceiling grid. A detected floor z-fighting issue was corrected by separating the substrate from the tile surfaces. No gameplay files or prior level assets were changed for this art pass. The earlier frame-timing measurements above apply to the initial prototype, not this detailed asset.
+
+## H7 · Local Lumen pilot
+
+Keep the shipped room as the default. For a local comparison, place the corrected H7 Classic and Neon scene exports in `output/relay-pilot/classic.glb` and `output/relay-pilot/neon.glb`. Keep them outside `public/` and Git. No engine checkout or generator is required to run the game.
+
+1. Run `pnpm dev --host 127.0.0.1` and open the printed address. Enable free level selection and choose Relay.
+2. Repeat with `?relayArt=v3` for Classic and `?relayArt=neon` for Neon. Reload without the query to revert. Unknown or repeated selectors, other rooms and production use the usual assets. A failed or rejected pilot load keeps the procedural room.
+3. Run `CHECK_RELAY_PILOT=1 pnpm test` with both files present. Regular tests skip only the four private asset cases in the pilot suite. Run `pnpm build:check` to check the production graph and reject pilot files or selector code in the build.
+
+The optional checks use the game loader and bounds validator, compare seven mesh pivots and material factors, match 4,304 original box corners by material, count 12,784 triangles and cast 25 rays through the opening. The visual mesh remains static. The eight sensors, moving door, collision boxes and puzzle timing stay under game control.
+
+### Initial comparison with H6 geometry
+
+Chrome 158 on Apple M3 Pro, Metal via ANGLE, Vite development server, 1280 × 720 at DPR 1. Walk forward for 900 ms and back for 900 ms from spawn. Warm up once and repeat three times, first with no echoes and then with three echoes after opening the door and returning to spawn. Use animation frame intervals and WebGL draw submissions across all passes. Triangle counts include geometry that can be occluded. Each cold GLB time is one local resource timing sample with browser caching disabled, excluding parsing and rendering.
+
+Frame times in ms show median / p95 / worst run p95 / maximum. Draws and submitted triangles are medians per frame.
+
+| Room     | Cold GLB (ms) |             0 echoes (ms) | Draws / tris |             3 echoes (ms) | Draws / tris |
+| -------- | ------------: | ------------------------: | -----------: | ------------------------: | -----------: |
+| Original |           9.4 | 16.7 / 17.7 / 17.7 / 17.8 |   54 / 8,388 | 16.7 / 17.6 / 17.6 / 17.7 | 154 / 26,910 |
+| Classic  |          18.9 | 16.7 / 17.7 / 17.7 / 17.7 |  54 / 14,716 | 16.7 / 17.6 / 17.6 / 17.7 | 154 / 33,238 |
+| Neon     |          20.0 | 16.7 / 17.7 / 17.7 / 17.8 |  54 / 14,716 | 16.7 / 16.8 / 17.1 / 17.6 | 154 / 33,238 |
+
+The keyboard route records three lanes with R, joins the fourth lane, holds A then B, and crosses the open door. A mistimed original run missed two plates and was excluded before sampling. Aborting the Neon request kept movement and recording available in the procedural room. An unknown selector requested the original GLB. The spawn HUD and plate labels remained readable on the center route. Neon gives the lane markings more contrast, but its bright trim competes with the puzzle colors.
+
+All three rooms completed the keyboard route. Both pilots stayed within the provisional 10% p95 margin. These refresh-limited measurements predate the clearance fix. Local captures and raw samples stay under `output/playwright/h7/`.
+
+### H7 clearance correction and regression checks
+
+The old ribs reached 0.49 m into the room and blocked the center of the view when walking along the wall. Review found a similar issue at the front partition. The corrected source moves the 14 posts and light strips 0.27 m toward the walls and their diagonal supports 0.155 m outward. The partition details use half the depth around the backing panel at z = −11.765 m. This preserves the original 538 pieces, door opening, material groups, triangle count and collision boxes.
+
+Both H6 variants failed the new test before the fix. For each corrected room, the test intersects every indexed triangle with a box spanning the main room at eye height, with a 0.10 m vertical margin and a 0.05 m near plane allowance. The doorway rays remain separate. Default tests use the shipped room and synthetic obstructions. Nested meshes fail the seven-group check. Production checks compare the eight approved GLB paths and their contents with public files and pin the original Relay SHA-256. Review that digest in `scripts/production-models.mjs` when intentionally replacing the shipped room.
+
+In Chrome, walk against each wall from spawn and advance past z = 10 m. Approach the partition at x ≈ 4.7 m. The corrected variants reached x ≈ ±9.69 m and z ≈ −11.54 m with no camera penetration. Sampled relief now peaks at 0.22 m on the sides and approximately 0.213 m on the partition. Keep the original as default pending visual approval.
+
+In a clean checkout at H7, the [CI commands](README.md#validation) passed 132 tests and skipped four private asset checks. The local workspace also included three untracked route tests, giving 135 passes by default and 139 with both pilot assets enabled. Lint retained three existing warnings in local review files. The production check passed at 203.02 kB initial and 1,189.87 kB total gzip, with the existing chunk size warning. The four original room and door GLB and Blender file hashes matched the baseline.
+
+### Wall charge verification after the clearance fix
+
+In Chrome, the original and both corrected rooms were checked with prepared Recorder runs and the live Relay controller. One echo lit its plate while the wall bars stayed at 0%. With three echoes and the player on distinct plates, the cyan bars filled over two seconds. A stayed complete while the amber bars filled over three seconds. The door opened and restarting returned A to 0%. Rays from the outer plates to all four bars found no obstruction from the static room in any variant.

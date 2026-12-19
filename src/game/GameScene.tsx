@@ -7,6 +7,7 @@ import { Echo } from '../echo/Echo'
 import { Physics } from '@react-three/rapier'
 import { Player } from '../player/Player'
 import { PHYSICS_STEP } from '../player/PlayerController'
+import { relayArtPath } from '../levels/relayArt'
 import { useVisualAsset } from '../levels/useVisualAsset'
 import { validateEnvironmentAsset } from '../levels/environmentAsset'
 import { EnvironmentContext } from '../levels/environmentContext'
@@ -21,9 +22,12 @@ export function GameScene({ levelId }: { levelId: LevelId }) {
       validateEnvironmentAsset(scene, levelId),
     [levelId],
   )
+  const pilot = import.meta.env.DEV
+    ? relayArtPath(levelId, window.location.search)
+    : null
   const environment = useVisualAsset(
     level.environment === 'glb'
-      ? `${import.meta.env.BASE_URL}models/environment/${levelId}.glb`
+      ? `${import.meta.env.BASE_URL}${pilot ?? `models/environment/${levelId}.glb`}`
       : null,
     validateEnvironment,
   )
