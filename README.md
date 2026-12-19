@@ -77,14 +77,28 @@ per-level download budget. Audio loading errors do not prevent gameplay.
 
 ## Validation
 
+[TimeEcho validation](.github/workflows/ci.yml) runs on branch pushes and pull requests.
+It uses Ubuntu 24.04, Node.js 22.x and the pnpm version in `package.json`.
+To reproduce the checks from a clean checkout, run these commands in order.
+
 ```sh
+pnpm install --frozen-lockfile
 pnpm typecheck
-pnpm lint
 pnpm test
-pnpm format:check
-pnpm build
-pnpm preview
+pnpm lint
+pnpm build:check
 ```
+
+The last step builds the game and checks the production import graph, size
+budgets and approved GLBs. It also checks that the development Relay selector
+is absent. The workflow has read-only repository access and does not deploy.
+
+The default suite covers the shipped room and synthetic camera obstructions.
+Four [Relay pilot checks](RELAY.md#h7--local-lumen-pilot) require private GLBs
+and are skipped in CI. With both corrected exports available locally, run
+`CHECK_RELAY_PILOT=1 pnpm test` before approving pilot geometry changes.
+Use `pnpm format:check` for a separate formatting check and `pnpm preview` to
+inspect the production build locally.
 
 ## Blender assets
 

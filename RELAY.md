@@ -82,7 +82,7 @@ Both H6 variants failed the new test before the fix. For each corrected room, th
 
 In Chrome, walk against each wall from spawn and advance past z = 10 m. Approach the partition at x ≈ 4.7 m. The corrected variants reached x ≈ ±9.69 m and z ≈ −11.54 m with no camera penetration. Sampled relief now peaks at 0.22 m on the sides and approximately 0.213 m on the partition. Keep the original as default pending visual approval.
 
-Type checking and 139 tests passed with local assets enabled. The default run passed 135 tests and skipped four. Lint retained three existing warnings in local review files. The production check passed at 203.02 kB initial and 1,189.87 kB total gzip, with the existing chunk size warning. The four original room and door GLB and Blender file hashes matched the baseline.
+In a clean checkout at H7, the [CI commands](README.md#validation) passed 132 tests and skipped four private asset checks. The local workspace also included three untracked route tests, giving 135 passes by default and 139 with both pilot assets enabled. Lint retained three existing warnings in local review files. The production check passed at 203.02 kB initial and 1,189.87 kB total gzip, with the existing chunk size warning. The four original room and door GLB and Blender file hashes matched the baseline.
 
 ### Wall charge verification after the clearance fix
 
