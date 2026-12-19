@@ -97,6 +97,8 @@ is absent. The workflow has read-only repository access and does not deploy.
 
 [Empty Room · First Pulse](EMPTY_ROOM.md) uses a responsive waveform and a triangular plate signal. Its Lumen recipe, asset checks and reproduction steps are documented with the level.
 
+[Split Signal · Counterpoint](SPLIT_SIGNAL.md) pairs a cyan triangle with a violet circle. Both stations and the gate show the same live charge.
+
 Relay ships with [animated Dusk 2](RELAY.md#dusk-2-architecture) by default. Select Relay without a query string. No Lumen installation or private recipes are needed to build or play.
 
 The default suite covers the shipped room, [Relay HUD resets](RELAY.md#relay-status-and-camera-clearance), rotor validation and camera clearance during door travel.

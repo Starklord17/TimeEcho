@@ -18,6 +18,10 @@ const production = [
 
 const approved = new Map([
   [
+    'models/environment/split-signal.glb',
+    'f99a185c0c5bad0380d03b422ca1b7593c81ed7257f73d3fe9d83069721f9f57',
+  ],
+  [
     'models/environment/empty-room.glb',
     '28a759bef267cf8ae6ad27610fe234b50cea7f7c4137d3c399a26f4b1f8d1659',
   ],

@@ -12,20 +12,26 @@ from unittest.mock import MagicMock, patch
 
 
 class ExportReportTest(unittest.TestCase):
-    def test_empty_room_reports_only_the_written_reference(self):
+    def test_empty_room_reference(self):
+        self.check_reference('empty-room')
+
+    def test_split_signal_reference(self):
+        self.check_reference('split-signal')
+
+    def check_reference(self, level):
         with TemporaryDirectory() as directory:
             base = Path(directory)
             script = base / 'assets/blender/export_environment.py'
             script.parent.mkdir(parents=True)
             shutil.copyfile(Path(__file__).with_name(script.name), script)
-            production = base / 'public/models/environment/empty-room.glb'
+            production = base / f'public/models/environment/{level}.glb'
             production.parent.mkdir(parents=True)
             production.write_bytes(b'production')
 
             bpy = MagicMock()
             root = MagicMock()
             root.name = 'Environment_Static'
-            bpy.data.scenes['Level_empty-room'].objects = [root]
+            bpy.data.scenes[f'Level_{level}'].objects = [root]
 
             def export(filepath, **kwargs):
                 Path(filepath).write_bytes(b'ref')
@@ -34,11 +40,11 @@ class ExportReportTest(unittest.TestCase):
             bpy.ops.export_scene.gltf.side_effect = export
             output = io.StringIO()
             with patch.dict(sys.modules, bpy=bpy), patch.object(
-                sys, 'argv', ['blender', '--', '--level', 'empty-room']
+                sys, 'argv', ['blender', '--', '--level', level]
             ), redirect_stdout(output):
                 runpy.run_path(str(script))
 
-            reference = 'output/empty-room-blender-reference.glb'
+            reference = f'output/{level}-blender-reference.glb'
             self.assertEqual(json.loads(output.getvalue()), {reference: 3})
             self.assertEqual((base / reference).read_bytes(), b'ref')
             self.assertEqual(production.read_bytes(), b'production')

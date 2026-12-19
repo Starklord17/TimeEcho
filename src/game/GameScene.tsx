@@ -1,3 +1,5 @@
+import { splitChannels } from '../levels/splitChannels'
+import { SplitEffects } from '../puzzle/SplitEffects'
 import { emptyBands } from '../levels/emptyPulse'
 import { EmptyPulse } from '../puzzle/EmptyPulse'
 import { duskRotors } from '../levels/duskRotors'
@@ -29,6 +31,7 @@ export function GameScene({ levelId }: { levelId: LevelId }) {
     (scene: Parameters<typeof validateEnvironmentAsset>[0]) => {
       validateEnvironmentAsset(scene, levelId)
       if (dusk) duskRotors(scene)
+      if (levelId === 'split-signal') splitChannels(scene)
       if (levelId === 'empty-room') emptyBands(scene)
     },
     [levelId, dusk],
@@ -47,6 +50,9 @@ export function GameScene({ levelId }: { levelId: LevelId }) {
           <primitive object={environment} dispose={null} />
           {levelId === 'empty-room' && (
             <EmptyPulse scene={environment} runtime={puzzle} loop={loop} />
+          )}
+          {levelId === 'split-signal' && (
+            <SplitEffects scene={environment} runtime={puzzle} loop={loop} />
           )}
           {dusk && <DuskEffects scene={environment} runtime={puzzle} />}
           <EnvironmentLighting

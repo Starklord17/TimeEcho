@@ -10,6 +10,11 @@ import layout from '../../assets/blender/environment-layout.json'
 import type { LevelId } from './levelMetadata'
 import type { TimeLoop } from '../time-loop/TimeLoop'
 
+function splitLight([x, , z]: number[]) {
+  if (z < -6) return '#ffdaaa'
+  return x < 0 ? '#91eafe' : x > 0 ? '#c5acff' : '#e2f5ff'
+}
+
 const clear = /* @__PURE__ */ new Color('#89ffcb')
 export function EnvironmentLighting({
   levelId,
@@ -47,7 +52,11 @@ export function EnvironmentLighting({
         args={[
           '#c5d8e2',
           '#263239',
-          levelId === 'relay' ? 2.4 : levelId === 'empty-room' ? 1.85 : 1.25,
+          levelId === 'relay'
+            ? 2.4
+            : levelId === 'empty-room' || levelId === 'split-signal'
+              ? 1.85
+              : 1.25,
         ]}
       />
       {fixtures.map((fixture, index) => (
@@ -67,15 +76,17 @@ export function EnvironmentLighting({
           distance={10}
           decay={2}
           color={
-            duskRuntime
-              ? fixture.position[2] < 0
-                ? '#ffcc94'
-                : '#8de5f1'
-              : levelId === 'empty-room'
-                ? fixture.position[2] < -3
-                  ? '#ffdaaa'
-                  : '#c0ebf5'
-                : '#d5e8ef'
+            levelId === 'split-signal'
+              ? splitLight(fixture.position)
+              : duskRuntime
+                ? fixture.position[2] < 0
+                  ? '#ffcc94'
+                  : '#8de5f1'
+                : levelId === 'empty-room'
+                  ? fixture.position[2] < -3
+                    ? '#ffdaaa'
+                    : '#c0ebf5'
+                  : '#d5e8ef'
           }
         />
       ))}

@@ -20,6 +20,7 @@ export function StationPuzzle({
   plates,
   door,
   exit,
+  baySignals = false,
 }: {
   runtimeRef: RefObject<PuzzleRuntime | null>
   createController: new (
@@ -29,6 +30,7 @@ export function StationPuzzle({
   plates: readonly Position[]
   door: Position
   exit: Position
+  baySignals?: boolean
 }) {
   const { world, rapier } = useRapier()
   const controller = useRef<StationRuntime>(null)
@@ -78,7 +80,13 @@ export function StationPuzzle({
               echo={echo}
               index={index}
             />
-            <group position={[-1.7, 2.65 - index * 0.65, door.z + 0.174]}>
+            <group
+              position={
+                environment && baySignals
+                  ? [position.x, 1.78, door.z + 0.34]
+                  : [-1.7, 2.65 - index * 0.65, door.z + 0.174]
+              }
+            >
               <PuzzleSignal index={index} active={player || echo} />
             </group>
             {!environment && (
@@ -97,7 +105,13 @@ export function StationPuzzle({
         open={!!(signals & (1 << (plates.length * 2)))}
         position={door}
       />
-      <group position={[-2.8, 0.8, door.z + 0.18]}>
+      <group
+        position={
+          environment && baySignals
+            ? [-2.58, 0.8, door.z + 0.34]
+            : [-2.8, 0.8, door.z + 0.18]
+        }
+      >
         <mesh>
           <boxGeometry args={[2.05, 0.12, 0.03]} />
           <meshBasicMaterial color="#222b30" />

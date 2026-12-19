@@ -15,7 +15,7 @@ it('accepts the shipped models and rejects a renamed pilot export', async () => 
   ).rejects.toThrow('inventory')
 })
 
-it.each(['relay', 'empty-room'])(
+it.each(['relay', 'empty-room', 'split-signal'])(
   'rejects a substituted %s model in dist or in both public and dist',
   async (name) => {
     const fake = Buffer.from('replacement')
