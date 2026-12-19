@@ -448,8 +448,7 @@ button.secondary-action {
   margin-top: 8px;
 }
 
-.relay-label,
-.relay-sign {
+.relay-label {
   display: block;
   color: #d9fbff;
   background: #18262ee8;
@@ -459,6 +458,36 @@ button.secondary-action {
   text-align: center;
   font: 12px monospace;
 }
+.relay-sign {
+  --signal: #90efff;
+  position: absolute;
+  top: 105px;
+  left: 42px;
+  max-width: calc(100% - 250px);
+  display: grid;
+  gap: 5px;
+  border-left: 2px solid var(--signal);
+  background: #10191bd9;
+  padding: 8px 12px;
+  font: 12px/1.35 monospace;
+  font-variant-numeric: tabular-nums;
+}
 .relay-sign strong {
-  font-size: 18px;
+  color: var(--signal);
+  letter-spacing: 0.12em;
+}
+.relay-sign[data-phase='PHASE_B'] {
+  --signal: #ffcf83;
+}
+.relay-sign[data-phase='EXIT_OPEN'] {
+  --signal: #89ffcb;
+}
+@media (max-width: 700px) {
+  .relay-sign {
+    top: 90px;
+    left: 22px;
+    max-width: calc(100% - 196px);
+    font-size: 11px;
+    padding: 6px 8px;
+  }
 }

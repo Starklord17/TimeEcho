@@ -55,7 +55,9 @@ for key,mat in materials.items():
     bpy.context.view_layer.objects.active = objects[0]
     bpy.ops.object.join()
     bpy.context.object.name = 'Relay_'+key
-bpy.ops.export_scene.gltf(filepath=str(BASE/'public/models/environment/relay.glb'),
+reference = BASE/'output/relay-blender-reference.glb'
+reference.parent.mkdir(exist_ok=True)
+bpy.ops.export_scene.gltf(filepath=str(reference),
     export_format='GLB', export_yup=True, export_apply=False, export_animations=False,
     export_lights=False, export_cameras=False, export_draco_mesh_compression_enable=False)
-print(json.dumps({'triangles':triangles,'exportMeshes':len(root.children),'bytes':(BASE/'public/models/environment/relay.glb').stat().st_size}))
+print(json.dumps({'triangles':triangles,'exportMeshes':len(root.children),'bytes':reference.stat().st_size}))

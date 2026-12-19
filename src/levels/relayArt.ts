@@ -10,6 +10,8 @@ export function relayArtPath(level: LevelId, search: string) {
       return 'output/relay-pilot/classic.glb'
     case 'neon':
       return 'output/relay-pilot/neon.glb'
+    case 'dusk':
+      return 'output/relay-pilot/dusk.glb'
     default:
       return null
   }

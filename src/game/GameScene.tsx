@@ -1,3 +1,5 @@
+import { duskRotors } from '../levels/duskRotors'
+import { DuskEffects } from '../puzzle/DuskEffects'
 import { levelDefinition } from '../levels/levelRegistry'
 import type { LevelId } from '../levels/levelMetadata'
 import type { PuzzleRuntime } from '../puzzle/PuzzleRuntime'
@@ -17,14 +19,17 @@ export function GameScene({ levelId }: { levelId: LevelId }) {
   const level = levelDefinition(levelId)
   const [loop] = useState(() => new TimeLoop(level.duration))
   const puzzle = useRef<PuzzleRuntime | null>(null)
-  const validateEnvironment = useCallback(
-    (scene: Parameters<typeof validateEnvironmentAsset>[0]) =>
-      validateEnvironmentAsset(scene, levelId),
-    [levelId],
-  )
   const pilot = import.meta.env.DEV
     ? relayArtPath(levelId, window.location.search)
     : null
+  const dusk = levelId === 'relay' && pilot === null
+  const validateEnvironment = useCallback(
+    (scene: Parameters<typeof validateEnvironmentAsset>[0]) => {
+      validateEnvironmentAsset(scene, levelId)
+      if (dusk) duskRotors(scene)
+    },
+    [levelId, dusk],
+  )
   const environment = useVisualAsset(
     level.environment === 'glb'
       ? `${import.meta.env.BASE_URL}${pilot ?? `models/environment/${levelId}.glb`}`
@@ -37,7 +42,12 @@ export function GameScene({ levelId }: { levelId: LevelId }) {
       {environment ? (
         <>
           <primitive object={environment} dispose={null} />
-          <EnvironmentLighting levelId={levelId} loop={loop} />
+          {dusk && <DuskEffects scene={environment} runtime={puzzle} />}
+          <EnvironmentLighting
+            levelId={levelId}
+            loop={loop}
+            duskRuntime={dusk ? puzzle : undefined}
+          />
         </>
       ) : (
         <>

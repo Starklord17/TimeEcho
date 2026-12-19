@@ -2,7 +2,7 @@
 import { Buffer } from 'node:buffer'
 import { log } from 'node:console'
 import process from 'node:process'
-import { readFile, writeFile } from 'node:fs/promises'
+import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { Scene, Group, Mesh, BoxGeometry, MeshStandardMaterial } from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js'
@@ -126,7 +126,8 @@ if (!process.argv.includes('--spec-only')) {
     root.add(mesh)
   }
   const result = await new GLTFExporter().parseAsync(scene, { binary: true })
-  await writeFile('public/models/environment/relay.glb', Buffer.from(result))
+  await mkdir('output', { recursive: true })
+  await writeFile('output/relay-three-reference.glb', Buffer.from(result))
 }
 log(
   `Relay: ${parts.length} authored parts, ${parts.length * 12} triangles, ${Object.keys(palette).length} material groups`,

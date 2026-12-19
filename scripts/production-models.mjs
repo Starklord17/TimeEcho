@@ -26,7 +26,7 @@ export async function checkProductionModels(files, read = readFile) {
       // Preserve the approved room even if the source and build change together.
       assert.equal(
         createHash('sha256').update(bytes).digest('hex'),
-        '7f97c1bad4d0e9efb81d678d7640be112784904c789b00b9ce6466cfa3f358d7',
+        'bbc7b8c19c41da4060113effa84a218f430081cd751b8684cd1dca456f7f53ed',
         'Review the approved Relay asset before changing its digest',
       )
     }

@@ -1,3 +1,4 @@
+import { useGameStore } from '../state/gameStore'
 import { useEffect, useRef, useState, type RefObject } from 'react'
 import type { Mesh } from 'three'
 import { Html } from '@react-three/drei'
@@ -74,12 +75,8 @@ export function RelayPuzzle({
 }) {
   const { world, rapier } = useRapier()
   const controller = useRef<RelayController | null>(null)
-  const [display, setDisplay] = useState({
-    bits: 0,
-    phase: 'PHASE_A',
-    percent: 0,
-  })
-  const previous = useRef('')
+  const open = useGameStore((s) => s.relayStatus?.phase === 'EXIT_OPEN')
+  const [bits, setBits] = useState(0)
   useEffect(() => {
     const puzzle = new RelayController(world, rapier)
     controller.current = puzzle
@@ -93,7 +90,7 @@ export function RelayPuzzle({
   useFrame(() => {
     const p = controller.current
     if (!p) return
-    const bits = p.plates.reduce(
+    const nextBits = p.plates.reduce(
       (mask, plate, i) =>
         mask |
         (Number(plate.player) << (i * 2)) |
@@ -101,11 +98,13 @@ export function RelayPuzzle({
       0,
     )
     const percent = Math.floor(p.charge * 100)
-    const key = `${bits}:${p.phase}:${percent}`
-    if (key !== previous.current) {
-      previous.current = key
-      setDisplay({ bits, phase: p.phase, percent })
-    }
+    if (nextBits !== bits) setBits(nextBits)
+    const { relayStatus, currentLevel } = useGameStore.getState()
+    if (
+      currentLevel === 'relay' &&
+      (relayStatus?.phase !== p.phase || relayStatus.percent !== percent)
+    )
+      useGameStore.setState({ relayStatus: { phase: p.phase, percent } })
   })
   return (
     <group>
@@ -115,8 +114,8 @@ export function RelayPuzzle({
           <PressurePlateVisual
             position={position}
             index={i % 4}
-            player={!!(display.bits & (1 << (i * 2)))}
-            echo={!!(display.bits & (2 << (i * 2)))}
+            player={!!(bits & (1 << (i * 2)))}
+            echo={!!(bits & (2 << (i * 2)))}
           />
           <Html
             zIndexRange={[1, 0]}
@@ -132,35 +131,7 @@ export function RelayPuzzle({
           </Html>
         </group>
       ))}
-      {[6, -6].map((z, i) => (
-        <Html
-          zIndexRange={[1, 0]}
-          key={z}
-          position={[0, 2.8, z - 2]}
-          center
-          distanceFactor={15}
-          style={{ pointerEvents: 'none' }}
-        >
-          <div className="relay-sign">
-            <strong>RELAY {i === 0 ? 'A' : 'B'}</strong>
-            <br />
-            {i === 0
-              ? display.phase !== 'PHASE_A'
-                ? 'COMPLETE'
-                : `4 ACTORS · HOLD 2s · ${display.percent}%`
-              : display.phase === 'PHASE_A'
-                ? 'COMPLETE A FIRST'
-                : display.phase === 'EXIT_OPEN'
-                  ? 'COMPLETE · EXIT OPEN'
-                  : `4 ACTORS · HOLD 3s · ${display.percent}%`}
-          </div>
-        </Html>
-      ))}
-      <DoorVisual
-        runtimeRef={runtimeRef}
-        open={display.phase === 'EXIT_OPEN'}
-        position={RELAY_DOOR}
-      />
+      <DoorVisual runtimeRef={runtimeRef} open={open} position={RELAY_DOOR} />
     </group>
   )
 }
