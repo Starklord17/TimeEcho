@@ -1,7 +1,21 @@
-import { readFile, stat } from 'node:fs/promises'
+import { readFile, readdir, stat } from 'node:fs/promises'
 import { gzipSync } from 'node:zlib'
 import assert from 'node:assert/strict'
+import { checkProductionModels } from './production-models.mjs'
 import { log } from 'node:console'
+
+// Pilot files must stay outside the production directory, including public copies.
+const files = (await readdir('dist', { recursive: true })).map((path) =>
+  path.replaceAll('\\', '/'),
+)
+await checkProductionModels(files)
+for (const path of files) {
+  assert(!path.split('/').includes('relay-pilot'), path)
+  if (path.endsWith('.js')) {
+    const js = await readFile(`dist/${path}`, 'utf8')
+    assert(!js.includes('relayArt') && !js.includes('relay-pilot/'), path)
+  }
+}
 
 // Check the actual production graph, not filenames from a particular build.
 const manifest = JSON.parse(await readFile('dist/.vite/manifest.json', 'utf8'))
