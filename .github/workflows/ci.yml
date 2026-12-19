@@ -42,6 +42,9 @@ jobs:
       - name: Vitest
         run: pnpm test
 
+      - name: Blender export report (no Blender required)
+        run: python3 assets/blender/test_export_environment.py
+
       - name: ESLint
         run: pnpm lint
 

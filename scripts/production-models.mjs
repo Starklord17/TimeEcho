@@ -16,19 +16,28 @@ const production = [
   ].map((name) => `models/environment/${name}.glb`),
 ]
 
+const approved = new Map([
+  [
+    'models/environment/empty-room.glb',
+    '28a759bef267cf8ae6ad27610fe234b50cea7f7c4137d3c399a26f4b1f8d1659',
+  ],
+  [
+    'models/environment/relay.glb',
+    'bbc7b8c19c41da4060113effa84a218f430081cd751b8684cd1dca456f7f53ed',
+  ],
+])
 export async function checkProductionModels(files, read = readFile) {
   const models = files.filter((path) => /\.glb$/i.test(path)).sort()
   assert.deepEqual(models, production, 'Unexpected production GLB inventory')
   for (const path of models) {
     const bytes = await read(`dist/${path}`)
     assert(bytes.equals(await read(`public/${path}`)), `Modified GLB: ${path}`)
-    if (path === 'models/environment/relay.glb') {
-      // Preserve the approved room even if the source and build change together.
+    const digest = approved.get(path)
+    if (digest)
       assert.equal(
         createHash('sha256').update(bytes).digest('hex'),
-        'bbc7b8c19c41da4060113effa84a218f430081cd751b8684cd1dca456f7f53ed',
-        'Review the approved Relay asset before changing its digest',
+        digest,
+        `Review the approved model before changing its digest: ${path}`,
       )
-    }
   }
 }

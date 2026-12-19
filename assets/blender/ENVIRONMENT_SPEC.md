@@ -60,7 +60,7 @@ are not runtime performance measurements.
 
 Run `blender --background --python assets/blender/export_environment.py` after
 the builder. The exporter selects only the active scene, normalizes the static
-root name, and writes `empty-room.glb`, `split-signal.glb`, `convergence.glb`,
+root name, and writes the Empty Room reference to `output/empty-room-blender-reference.glb`. The [runtime Empty Room](../../EMPTY_ROOM.md) comes from Lumen. Blender writes `split-signal.glb`, `convergence.glb`,
 `door.glb` and `plate.glb` to `public/models/environment/`. It excludes UVs,
 cameras, review lights, animations and Draco. Review scenes can be regenerated
 from the public builder and manifest on a fresh checkout.

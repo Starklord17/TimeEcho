@@ -44,7 +44,11 @@ export function EnvironmentLighting({
   return (
     <>
       <hemisphereLight
-        args={['#c5d8e2', '#263239', levelId === 'relay' ? 2.4 : 1.25]}
+        args={[
+          '#c5d8e2',
+          '#263239',
+          levelId === 'relay' ? 2.4 : levelId === 'empty-room' ? 1.85 : 1.25,
+        ]}
       />
       {fixtures.map((fixture, index) => (
         <pointLight
@@ -52,7 +56,13 @@ export function EnvironmentLighting({
           ref={(light) => {
             lights.current[index] = light
           }}
-          position={[fixture.position[0], 3.35, fixture.position[2]]}
+          position={[
+            fixture.position[0],
+            3.35,
+            levelId === 'empty-room' && fixture.position[2] === 0
+              ? 1.65
+              : fixture.position[2],
+          ]}
           intensity={fixture.watts * 0.075}
           distance={10}
           decay={2}
@@ -61,7 +71,11 @@ export function EnvironmentLighting({
               ? fixture.position[2] < 0
                 ? '#ffcc94'
                 : '#8de5f1'
-              : '#d5e8ef'
+              : levelId === 'empty-room'
+                ? fixture.position[2] < -3
+                  ? '#ffdaaa'
+                  : '#c0ebf5'
+                : '#d5e8ef'
           }
         />
       ))}

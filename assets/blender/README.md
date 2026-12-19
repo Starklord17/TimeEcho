@@ -29,7 +29,9 @@ mesh budgets without exporting production GLBs. See
 [ENVIRONMENT_SPEC.md](ENVIRONMENT_SPEC.md) for hierarchy, units and validation.
 
 `export_environment.py` exports the generated room scenes, door and plate to
-`public/models/environment/`. Run the builder before the exporter on a fresh
+`public/models/environment/`. [Empty Room](../../EMPTY_ROOM.md) uses Lumen and its Blender reference goes to `output/empty-room-blender-reference.glb`.
+The JSON summary lists only files exported in the current run, with repository-relative paths and sizes in bytes.
+Run the builder before the exporter on a fresh
 checkout. Runtime loads only the current room and keeps procedural fallbacks.
 Both environment scripts accept `-- --level <level-id>` to operate on one room
 without replacing shared assets. Reversal uses the multi-gate adapter described

@@ -1,3 +1,5 @@
+import { emptyBands } from '../levels/emptyPulse'
+import { EmptyPulse } from '../puzzle/EmptyPulse'
 import { duskRotors } from '../levels/duskRotors'
 import { DuskEffects } from '../puzzle/DuskEffects'
 import { levelDefinition } from '../levels/levelRegistry'
@@ -27,6 +29,7 @@ export function GameScene({ levelId }: { levelId: LevelId }) {
     (scene: Parameters<typeof validateEnvironmentAsset>[0]) => {
       validateEnvironmentAsset(scene, levelId)
       if (dusk) duskRotors(scene)
+      if (levelId === 'empty-room') emptyBands(scene)
     },
     [levelId, dusk],
   )
@@ -42,6 +45,9 @@ export function GameScene({ levelId }: { levelId: LevelId }) {
       {environment ? (
         <>
           <primitive object={environment} dispose={null} />
+          {levelId === 'empty-room' && (
+            <EmptyPulse scene={environment} runtime={puzzle} loop={loop} />
+          )}
           {dusk && <DuskEffects scene={environment} runtime={puzzle} />}
           <EnvironmentLighting
             levelId={levelId}
