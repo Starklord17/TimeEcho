@@ -8,6 +8,22 @@ import {
   useAudioSettings,
 } from '../audio/audioSettings'
 
+function RelayStatus() {
+  const status = useGameStore((s) => s.relayStatus)
+  const phase = status?.phase ?? 'PHASE_A'
+  const first = phase === 'PHASE_A'
+  return (
+    <div className="relay-sign" data-phase={phase}>
+      <strong>RELAY {first ? 'A' : 'B'}</strong>
+      <span>
+        {phase === 'EXIT_OPEN'
+          ? 'COMPLETE · EXIT OPEN'
+          : `4 ACTORS · HOLD ${first ? 2 : 3}s · ${status?.percent ?? 0}%`}
+      </span>
+    </div>
+  )
+}
+
 export function GameOverlay() {
   const audio = useAudioSettings()
   useEffect(() => {
@@ -62,10 +78,14 @@ export function GameOverlay() {
           TEMPORAL LAB · AUDIO {audio.muted ? 'OFF' : 'ON'} · M
         </span>
       </header>
-      <div className="room-label">
-        <span className="eyebrow">TEMPORAL LAB</span>
-        <span>{level.name}</span>
-      </div>
+      {currentLevel === 'relay' && active && !completed ? (
+        <RelayStatus />
+      ) : (
+        <div className="room-label">
+          <span className="eyebrow">TEMPORAL LAB</span>
+          <span>{level.name}</span>
+        </div>
+      )}
       <div className="cycle-hud" aria-label="Cycle status">
         <span>CYCLE {cycle.toString().padStart(2, '0')}</span>
         <strong>

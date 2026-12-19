@@ -228,3 +228,16 @@ it('keeps three Relay memories, discards the oldest and clears on Replay', () =>
   store().setLevelAccessMode('progression')
   expect(store().currentLevel).toBe('empty-room')
 })
+
+it('clears the Relay indicator on replay and level changes', () => {
+  const store = useGameStore.getState
+  store().setLevelAccessMode('free')
+  store().selectLevel('relay')
+  const relayStatus = { phase: 'PHASE_B' as const, percent: 73 }
+  useGameStore.setState({ relayStatus })
+  store().resetSession()
+  expect(store().relayStatus).toBeNull()
+  useGameStore.setState({ relayStatus })
+  store().selectLevel('empty-room')
+  expect(store().relayStatus).toBeNull()
+})

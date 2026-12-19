@@ -1,3 +1,4 @@
+import type { RelayController } from '../puzzle/RelayController'
 import type { RecordedRun } from '../recording/Recorder'
 import { LEVELS, levelMetadata, type LevelId } from '../levels/levelMetadata'
 import { create } from 'zustand'
@@ -12,6 +13,7 @@ type GameState = {
   setCyclePhase: (phase: GameState['cyclePhase']) => void
   sessionId: number
   resetSession: () => void
+  relayStatus: { phase: RelayController['phase']; percent: number } | null
   platePlayer: boolean
   plateEcho: boolean
   doorOpen: boolean
@@ -45,6 +47,7 @@ function freshSession(currentLevel: LevelId, sessionId: number) {
     currentLevel,
     sessionId,
     cyclePhase: 'PLAYING' as const,
+    relayStatus: null,
     platePlayer: false,
     plateEcho: false,
     doorOpen: false,
@@ -93,6 +96,7 @@ export const useGameStore = create<GameState>((set) => ({
   },
   resetSession: () =>
     set((state) => freshSession(state.currentLevel, state.sessionId + 1)),
+  relayStatus: null,
   platePlayer: false,
   plateEcho: false,
   doorOpen: false,

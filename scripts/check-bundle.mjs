@@ -13,6 +13,7 @@ for (const path of files) {
   assert(!path.split('/').includes('relay-pilot'), path)
   if (path.endsWith('.js')) {
     const js = await readFile(`dist/${path}`, 'utf8')
+    assert(!js.includes('Relay_ring_'), path)
     assert(!js.includes('relayArt') && !js.includes('relay-pilot/'), path)
   }
 }

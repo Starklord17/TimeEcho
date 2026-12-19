@@ -54,9 +54,116 @@ Keep the shipped room as the default. For a local comparison, place the correcte
 
 1. Run `pnpm dev --host 127.0.0.1` and open the printed address. Enable free level selection and choose Relay.
 2. Repeat with `?relayArt=v3` for Classic and `?relayArt=neon` for Neon. Reload without the query to revert. Unknown or repeated selectors, other rooms and production use the usual assets. A failed or rejected pilot load keeps the procedural room.
-3. Run `CHECK_RELAY_PILOT=1 pnpm test` with both files present. Regular tests skip only the four private asset cases in the pilot suite. Run `pnpm build:check` to check the production graph and reject pilot files or selector code in the build.
+3. Run `CHECK_RELAY_PILOT=1 pnpm test` with both files present. Regular tests skip private asset checks. Run `pnpm build:check` to check the production graph and reject pilot files or selector code in the build.
 
-The optional checks use the game loader and bounds validator, compare seven mesh pivots and material factors, match 4,304 original box corners by material, count 12,784 triangles and cast 25 rays through the opening. The visual mesh remains static. The eight sensors, moving door, collision boxes and puzzle timing stay under game control.
+The optional checks use the game loader and bounds validator, compare seven mesh pivots and material factors, match 4,304 original box corners by material, count 12,784 triangles for H7 and cast 25 rays through the opening. The two H7 exports remain static. The eight sensors, moving door, collision boxes and puzzle timing stay under game control.
+
+### Relay status and camera clearance
+
+All Relay variants use a single HUD indicator in the room label slot during
+play. It shows the active bank, hold time, integer charge and final exit state.
+The eight plate labels stay in the room. The two wall bars still follow the
+controller directly. The indicator disappears on pause and completion.
+
+For a visual regression check, record three echoes and stand on B3 facing
+the door. Check partial charge, opening and reset. Verify the indicator stays
+below the header and left of the timer with all three memories displayed.
+Chrome checks covered 1280×720, 1024×600, 700×480, 390×844 and 320×568.
+
+### Dusk material review
+
+Dusk uses Lumen Engine v0.1.0 and the corrected H7 geometry. It softens the
+ceiling highlights, keeps the floor darker than the plates and reserves the
+brightest warm accents for the game indicators. Use the same camera and
+lighting as Neon to compare the two.
+
+- Place the private export in `output/relay-pilot/dusk.glb` alongside Classic
+  and Neon. Open `?relayArt=dusk` in development and select Relay in free mode.
+  Remove the query and reload to restore the shipped room.
+- Run `CHECK_RELAY_DUSK=1 pnpm test` with all four exports, including Dusk 2. This also checks
+  that Dusk matches Neon byte for byte in the binary chunk and that only the
+  base color, metalness, roughness and emission factors change in the JSON.
+- To regenerate, use a private copy of the Neon recipe with the seven
+  `duskFactors` rows in `src/levels/relayArt.test.ts` (linear base RGB,
+  metallic, roughness, linear emissive RGB, unit strength). Keep alpha at one.
+  Build and validate with the matching manifest and profile.
+  Expected GLB SHA-256 is `494aa68aad92963aebe18cc5a6ebc5c9999e729061642935ad6460c15341e1ad`.
+
+A local Chrome check at 1280 × 720 used stationary test recordings to verify
+both charge bars, the open exit and reset. A separate keyboard run recorded
+three echoes, opened the exit and completed Relay on cycle four. Compare frame
+times on target hardware before considering production adoption.
+
+### Dusk 2 architecture
+
+Select Relay in free mode with `?relayArt=dusk2`. Compare with `?relayArt=dusk`
+from the same camera. Two rotating bands of 24 segments frame the existing
+rings. Twelve wall bays add a light housing, diffuser, angled plinth and floor
+guide each. The same six fixtures use cool light at the entrance and warm
+light beyond the midpoint. The game still controls the charge bars and door.
+
+#### Motion and activation
+
+The animated pilot replaces the earlier seven-mesh Dusk 2 export at the same
+local path. Regenerate before testing. The GLB contains seven room meshes and
+four independently pivoted meshes, with a cyan band and four markers per
+rotor. Lumen supplies geometry and pivots. Time Echo animates the objects at
+runtime without GLB clips or additional colliders.
+
+- Phase A charges the left rotor in cyan over two seconds. Phase B charges
+  the right rotor in amber over three seconds. Each makes a full turn while
+  charging. Four floor traces per phase advance in proportion to path length.
+- The existing six fixtures brighten by sector. Losing the required plate
+  assignments clears only the current charge. The first bank stays lit during B.
+- The two rotors turn an extra quarter turn in opposite directions as the door
+  rises. The illuminated sill tracks the panel. Green guides lead to the exit.
+  The door retains its existing 0.4-second travel and collision logic.
+- The effects read controller state each frame. They freeze on pause and
+  clear on cycle reset. The default test suite covers phase changes, resets,
+  travel and circuit continuity without private inputs.
+
+The loader rejects the older static export, displaced rotor pivots and
+shared rotor materials. A rejected model falls back to the procedural room.
+The door lights sit 0.30 m in front of the door centre. Synthetic tests sweep
+the jambs and moving sill against the same camera envelope as the room.
+
+#### Local reproduction
+
+To reproduce the private export, set `H7` to the directory with the original
+Dusk recipe and corrected pipe, `NEW` to an unused private directory, and
+`LUMEN` and `BOB` to the absolute paths of the trusted executables. Export
+`BOB`. Run from the game root with Lumen v0.1.0. The script checks both source
+hashes before generating the extended recipe. Keep inputs outside the web root.
+
+```sh
+node scripts/relay-dusk.mjs "$H7" "$NEW"
+"$LUMEN" build "$NEW/dusk2.toml" --out "$NEW/build"
+"$LUMEN" validate "$NEW/build/scene.glb" --manifest "$NEW/build/manifest.json" --profile "$NEW/dusk2.toml"
+shasum -a 256 "$NEW/build/scene.glb"
+```
+
+Verify SHA-256 `bbc7b8c19c41da4060113effa84a218f430081cd751b8684cd1dca456f7f53ed`
+before placing the GLB in `output/relay-pilot/dusk2.glb`. Two clean generations
+matched byte for byte for the GLB and manifest. The result has eleven meshes,
+13,936 triangles and 762,996 bytes. Run `CHECK_RELAY_DUSK=1 pnpm test` with
+all four files and `pnpm build:check` to verify production isolation.
+
+Chrome at 1280 × 720 on an M3 Pro completed Relay on cycle four with three
+keyboard recordings. A separate check with stationary recordings confirmed
+both progress bars, exit opening and reset. After one warm-up, three short
+round trips per scenario gave the following local frame times. The three-echo
+measurement used stationary recordings. Refresh limits prevent extrapolation
+to slower devices.
+
+| Variant                  | p95 ms, zero / three echoes | Median draw calls, zero / three |
+| ------------------------ | --------------------------- | ------------------------------- |
+| Dusk                     | 16.8 / 16.7                 | 54 / 150                        |
+| Dusk 2 static (previous) | 16.7 / 16.7                 | 54 / 150                        |
+| Dusk 2 animated          | 16.8 / 16.8                 | 58 / 154                        |
+
+The benchmark route does not charge plates. During activation, traces and
+door guidance share one additional instanced draw. The 13,936 triangle budget
+above describes the GLB alone.
 
 ### Initial comparison with H6 geometry
 

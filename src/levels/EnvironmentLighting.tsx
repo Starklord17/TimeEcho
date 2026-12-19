@@ -1,3 +1,8 @@
+import { Color } from 'three'
+import type { RefObject } from 'react'
+import type { PuzzleRuntime } from '../puzzle/PuzzleRuntime'
+import { RelayController } from '../puzzle/RelayController'
+import { duskProgress } from '../puzzle/duskMotion'
 import { useFrame } from '@react-three/fiber'
 import { useRef } from 'react'
 import type { PointLight } from 'three'
@@ -5,20 +10,37 @@ import layout from '../../assets/blender/environment-layout.json'
 import type { LevelId } from './levelMetadata'
 import type { TimeLoop } from '../time-loop/TimeLoop'
 
+const clear = /* @__PURE__ */ new Color('#89ffcb')
 export function EnvironmentLighting({
   levelId,
   loop,
+  duskRuntime,
 }: {
   levelId: LevelId
   loop: TimeLoop
+  duskRuntime?: RefObject<PuzzleRuntime | null>
 }) {
   const lights = useRef<(PointLight | null)[]>([])
   const fixtures = layout.levels.find((level) => level.id === levelId)!.fixtures
   useFrame(() => {
     // Simulation time freezes on pause and resets with the cycle, unlike wall time.
     const pulse = 1 + 0.025 * Math.sin((loop.elapsedSeconds * Math.PI) / 3)
+    const runtime = duskRuntime?.current
+    const progress =
+      import.meta.env.DEV && runtime instanceof RelayController
+        ? duskProgress(runtime)
+        : null
     lights.current.forEach((light, index) => {
-      if (light) light.intensity = fixtures[index].watts * 0.075 * pulse
+      if (!light) return
+      light.intensity = fixtures[index].watts * 0.075 * pulse
+      if (import.meta.env.DEV && progress) {
+        const front = fixtures[index].position[2] > 0
+        const q = front ? progress.a : progress.b
+        light.intensity *= 1 + 0.35 * q + 0.2 * progress.lift
+        light.color
+          .set(front ? '#8de5f1' : '#ffcc94')
+          .lerp(clear, progress.lift * 0.7)
+      }
     })
   })
   return (
@@ -36,7 +58,13 @@ export function EnvironmentLighting({
           intensity={fixture.watts * 0.075}
           distance={10}
           decay={2}
-          color="#d5e8ef"
+          color={
+            import.meta.env.DEV && duskRuntime
+              ? fixture.position[2] < 0
+                ? '#ffcc94'
+                : '#8de5f1'
+              : '#d5e8ef'
+          }
         />
       ))}
     </>
