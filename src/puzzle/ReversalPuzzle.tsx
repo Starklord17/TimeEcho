@@ -150,7 +150,11 @@ export function ReversalPuzzle({
             </group>
           ))}
           <group
-            scale={[1, backflow ? 0.65 : 1, 1]}
+            scale={[
+              1,
+              backflow ? remoteDisplay.barScaleY : 1,
+              backflow ? remoteDisplay.barScaleZ : 1,
+            ]}
             position={[0, backflow ? remoteDisplay.barY : 0.65, 0.12]}
           >
             <ChargeIndicator runtimeRef={runtimeRef} position={[0, 0, 0]} />

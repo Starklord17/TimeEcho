@@ -149,18 +149,16 @@ it.each([
       for (const dx of [-0.7, 0, 0.7]) {
         const point = new Vector3(
           x + dx,
-          remoteDisplay.barY - 0.039,
-          z - 1.5 + 0.17,
+          remoteDisplay.barY - 0.06 * remoteDisplay.barScaleY,
+          z - 1.5 + 0.12 + 0.05 * remoteDisplay.barScaleZ,
         )
         ray.set(camera.position, point.clone().sub(camera.position).normalize())
         ray.far = camera.position.distanceTo(point)
         expect(ray.intersectObject(scene)).toHaveLength(0)
         point.project(camera)
         expect(Math.abs(point.x)).toBeLessThan(1)
-        // The browser regression verifies that the controls stay above mid-screen.
-        expect(point.y).toBeGreaterThan(-1)
-        point.set(x + dx, remoteDisplay.barY + 0.039, z - 1.5 + 0.09)
-        expect(point.project(camera).y).toBeLessThan(0)
+        // Reserve 32 px of padding, 24 px of controls and 4 px of clearance.
+        expect(((1 - point.y) * h) / 2).toBeLessThan(h - 60)
       }
     }
   }

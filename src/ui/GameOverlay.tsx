@@ -68,10 +68,7 @@ export function GameOverlay() {
     active && cyclePhase === 'PLAYING' && !completed && platePlayer
   const error = useGameStore((state) => state.error)
   return (
-    <div
-      className="overlay"
-      data-remote-console={(active && playerAtRemote) || undefined}
-    >
+    <div className="overlay">
       <div id="cycle-transition" aria-hidden="true" />
       <header>
         <a className="wordmark" href="./">

@@ -65,17 +65,16 @@ gate and window openings, moving panel clearance, closure guards, signal
 direction, latching, reset, pivot validation and the production digest.
 The objective hint disappears while the player stands on either remote
 plate and returns on leaving or resetting. Echoes alone do not hide it.
-During active play on a remote plate, the controls and status move below
-the header, leaving the lower half clear for the meter. The crosshair
-and reset prompt remain visible. Pausing restores the normal footer.
+The controls and status stay at the bottom of the screen throughout play.
+The reset prompt highlights in place. Both consoles use a fixed meter
+below the symbols, independent of player and echo occupancy.
 
 The HUD test uses Rapier sensors and renders the overlay. Projection
-checks cover both consoles from the centre and offsets up to 60 cm in
-either direction, including 56.7 cm towards the console where the old
-footer crossed the fill. At closer range, look down to frame the meter.
-The browser check walks onto the near hexagon, measures the footer
-against the header, cycle and room label at five sizes from 768 × 432 to
-1440 × 900, then steps off to verify that controls return to the bottom.
+checks reserve the bottom 60 px for controls with a level camera at both
+consoles, including offsets of 56.7 cm and 60 cm toward the panel.
+At closer range, look down to frame the meter. The browser check compares
+the footer position before, during and after stepping onto the near
+hexagon at five sizes from 768 × 432 to 1440 × 900.
 With a production preview running on port 4173, run
 
 ```sh

@@ -3,7 +3,14 @@ import { DOOR_TRAVEL } from '../puzzle/PuzzleController'
 import type { PuzzleRuntime } from '../puzzle/PuzzleRuntime'
 import { REVERSAL_DOORS, REVERSAL_PLATES } from './reversalLayout'
 
-export const remoteDisplay = { iconY: 1.43, scale: 0.62, barY: 1.22 }
+// Fixed within the console frame, above the bottom HUD at close range.
+export const remoteDisplay = {
+  iconY: 1.485,
+  scale: 0.45,
+  barY: 1.32,
+  barScaleY: 0.5,
+  barScaleZ: 0.25,
+}
 
 export function backflowParts(scene: Object3D) {
   const root = scene.getObjectByName('Environment_Static')

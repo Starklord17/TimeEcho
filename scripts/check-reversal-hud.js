@@ -12,38 +12,37 @@ async function checkReversalHud(page) {
     await page.waitForTimeout(ms)
     await page.keyboard.up(key)
   }
+  const measure = async () => {
+    const positions = []
+    for (const [width, height] of [
+      [768, 432],
+      [800, 450],
+      [960, 540],
+      [1280, 720],
+      [1440, 900],
+    ]) {
+      await page.setViewportSize({ width, height })
+      const controls = await page.locator('footer .controls').boundingBox()
+      if (
+        !controls ||
+        controls.y < height - 60 ||
+        controls.y + controls.height > height
+      )
+        throw Error('Controls left the bottom strip at ' + width + 'x' + height)
+      positions.push(controls.y)
+    }
+    return positions
+  }
+  const before = await measure()
   await walk('d', 1140)
   await walk('w', 730)
-  await page
-    .locator('[data-remote-console] .is-highlighted')
-    .waitFor({ timeout: 3000 })
-  const results = []
-  for (const [width, height] of [
-    [768, 432],
-    [800, 450],
-    [960, 540],
-    [1280, 720],
-    [1440, 900],
-  ]) {
-    await page.setViewportSize({ width, height })
-    const footer = await page.locator('footer').boundingBox()
-    const header = await page.locator('header').boundingBox()
-    const cycle = await page.locator('.cycle-hud').boundingBox()
-    const label = await page.locator('.room-label').boundingBox()
-    if (
-      !footer ||
-      !header ||
-      !cycle ||
-      footer.y < header.y + header.height + 8 ||
-      footer.y + footer.height + 8 >
-        Math.min(height / 2, cycle.y, label?.y ?? height)
-    )
-      throw Error('Reversal HUD overlap at ' + width + 'x' + height)
-    results.push([width, height, footer.y, footer.y + footer.height])
-  }
+  await page.locator('.reset-control.is-highlighted').waitFor({ timeout: 3000 })
+  await page.locator('.objective').waitFor({ state: 'hidden', timeout: 3000 })
+  const onPlate = await measure()
   await walk('s', 740)
   await page.locator('.objective').waitFor({ timeout: 3000 })
-  const restored = await page.locator('footer').boundingBox()
-  if (!restored || restored.y < 450) throw Error('Footer did not return')
-  return results
+  const after = await measure()
+  if (before.some((y, i) => y !== onPlate[i] || y !== after[i]))
+    throw Error('Reversal controls moved during plate interaction')
+  return { before, onPlate, after }
 }
