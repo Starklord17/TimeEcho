@@ -196,14 +196,18 @@ export function ReversalPuzzle({
         to={[1.4, -9.5]}
         active={!!(signals & (1 << 10))}
       />
-      <mesh position={[REVERSAL_EXIT.x, 0.025, REVERSAL_EXIT.z]}>
-        <boxGeometry args={[2, 0.05, 1.4]} />
-        <meshBasicMaterial color="#efb462" />
-      </mesh>
-      <mesh position={[0, 2, -16.98]}>
-        <boxGeometry args={[1.8, 0.2, 0.02]} />
-        <meshBasicMaterial color="#efb462" />
-      </mesh>
+      {!backflow && (
+        <>
+          <mesh position={[REVERSAL_EXIT.x, 0.025, REVERSAL_EXIT.z]}>
+            <boxGeometry args={[2, 0.05, 1.4]} />
+            <meshBasicMaterial color="#efb462" />
+          </mesh>
+          <mesh position={[0, 2, -16.98]}>
+            <boxGeometry args={[1.8, 0.2, 0.02]} />
+            <meshBasicMaterial color="#efb462" />
+          </mesh>
+        </>
+      )}
     </group>
   )
 }

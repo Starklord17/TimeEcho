@@ -75,6 +75,31 @@ Audio starts only after **Enter / continue**. Run `python3 scripts/generate-audi
 to regenerate the original WAV assets; `pnpm build:check` also checks their
 per-level download budget. Audio loading errors do not prevent gameplay.
 
+### Victory rooms
+
+All five final doors lead to the same segmented clock, pulsing hourglass and
+gold outline around the 2 × 1.4 m exit sensor. The objective clears while the
+door is open. Controls remain at the bottom. Sensors, collisions, recordings
+and completion rules are unchanged.
+
+`src/levels/victory.mjs` defines the pieces. Reversal bakes them into its
+Lumen GLB. After editing the recipe, regenerate and validate that model as
+described in [Reversal](REVERSAL.md). The other four maps use the same recipe
+over their existing GLBs. `VictoryDisplay` batches 134 boxes (1,608 additional
+triangles) in one instanced draw while the door lifts or the camera is beyond
+it. This is a runtime cost outside the static model budgets. There are no
+extra asset requests. A missing or rejected model retains the procedural exit.
+
+Run `pnpm test src/levels/victoryDisplay.test.ts src/levels/backflow.test.ts src/ui/GameOverlay.test.tsx`
+to check visibility against the shipped models, floor markings, animation and
+HUD. In Free access, solve each map and pause at the threshold before walking
+onto the arrows. Check the moving mint segments and the completion screen.
+
+Chrome at 1280 × 720 completed the updated exits on cycle two for Empty Room
+and Split Signal, cycle three for Convergence and cycle four for Reversal
+and Relay. Serving the previous Reversal GLB in place of the new one also
+confirmed the fallback warning in Chrome.
+
 ## Validation
 
 [TimeEcho validation](.github/workflows/ci.yml) runs on branch pushes and pull requests.

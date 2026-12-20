@@ -1,3 +1,4 @@
+import { VictoryDisplay } from '../puzzle/VictoryDisplay'
 import { backflowParts } from '../levels/backflow'
 import { BackflowEffects } from '../puzzle/BackflowEffects'
 import { triadParts } from '../levels/triad'
@@ -67,6 +68,9 @@ export function GameScene({ levelId }: { levelId: LevelId }) {
             <BackflowEffects scene={environment} runtime={puzzle} loop={loop} />
           )}
           {dusk && <DuskEffects scene={environment} runtime={puzzle} />}
+          {levelId !== 'reversal' && !pilot && (
+            <VictoryDisplay level={levelId} runtime={puzzle} loop={loop} />
+          )}
           <EnvironmentLighting
             levelId={levelId}
             loop={loop}

@@ -63,7 +63,9 @@ export function GameOverlay() {
   const fallback = useGameStore((state) => state.fallback)
   const active = locked || fallback
   const platePlayer = useGameStore((state) => state.platePlayer)
-  const playerAtRemote = useGameStore((state) => state.playerAtRemote)
+  const hideObjective = useGameStore(
+    (state) => state.playerAtRemote || state.doorOpen,
+  )
   const resetHint =
     active && cyclePhase === 'PLAYING' && !completed && platePlayer
   const error = useGameStore((state) => state.error)
@@ -251,7 +253,7 @@ export function GameOverlay() {
       {active && (
         <>
           <div className="crosshair" aria-hidden="true" />
-          {!playerAtRemote && (
+          {!hideObjective && (
             <div className="objective" role="status">
               {hasMemories
                 ? 'The room is the same. What happens is not.'

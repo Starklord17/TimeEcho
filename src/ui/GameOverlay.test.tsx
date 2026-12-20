@@ -2,7 +2,10 @@ import RAPIER from '@dimforge/rapier3d-compat'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { beforeAll, expect, it, vi } from 'vitest'
 import { REVERSAL_PLATES } from '../levels/reversalLayout'
-import { ReversalController } from '../puzzle/ReversalController'
+import {
+  ReversalController,
+  REVERSAL_CHARGE_TICKS,
+} from '../puzzle/ReversalController'
 import { useGameStore } from '../state/gameStore'
 import { GameOverlay } from './GameOverlay'
 
@@ -27,7 +30,7 @@ beforeAll(async () => {
 })
 
 it.each([2, 3])(
-  'keeps controls in the footer and hides the objective for the player at remote plate %i',
+  'keeps controls below and clears the objective on plate %i and after exit unlock',
   (index) => {
     const world = new RAPIER.World({ x: 0, y: -9.81, z: 0 })
     const puzzle = new ReversalController(world, RAPIER)
@@ -66,6 +69,14 @@ it.each([2, 3])(
       expect(render()).not.toContain('class="objective"')
       puzzle.reset()
       expect(render()).toContain('class="objective"')
+      for (let step = 0; step < REVERSAL_CHARGE_TICKS; step++)
+        puzzle.update(remote, [plates[5 - index]])
+      puzzle.update({ x: 0, y: 0.91, z: -11 }, [])
+      expect(puzzle.doorOpen).toBe(true)
+      expect(render()).not.toContain('class="objective"')
+      expect(render()).toContain('<footer><div class="controls">')
+      puzzle.reset()
+      expect(render()).toContain('class="objective"')
       puzzle.update(remote, [])
       render()
       store().selectLevel('empty-room')
@@ -74,6 +85,26 @@ it.each([2, 3])(
       useGameStore.setState(useGameStore.getInitialState(), true)
       puzzle.dispose(world)
       world.free()
+    }
+  },
+)
+
+it.each(['empty-room', 'split-signal', 'convergence', 'relay'] as const)(
+  'clears the objective only while the %s door is open',
+  (level) => {
+    try {
+      const store = useGameStore.getState()
+      store.setLevelAccessMode('free')
+      store.selectLevel(level)
+      store.setLocked(true)
+      for (const doorOpen of [false, true, false]) {
+        useGameStore.setState({ doorOpen })
+        const hud = renderToStaticMarkup(<GameOverlay />)
+        expect(hud.includes('class="objective"')).toBe(!doorOpen)
+        expect(hud).toContain('<footer><div class="controls">')
+      }
+    } finally {
+      useGameStore.setState(useGameStore.getInitialState(), true)
     }
   },
 )

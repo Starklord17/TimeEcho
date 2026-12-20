@@ -73,3 +73,7 @@ the plate, record a restart with R and wait for the echo to open the door.
 Walk straight through to reach the exit. Chrome completed this route on
 cycle two and unlocked Split Signal. Blocking the room GLB separately
 confirmed fallback and the active recording HUD.
+
+### [Shared victory room](README.md#victory-rooms)
+
+The cyan and amber bands frame the full-size dial. The display stays visible if the door closes behind the player.

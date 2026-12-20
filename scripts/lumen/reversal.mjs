@@ -1,3 +1,4 @@
+import { victory } from '../../src/levels/victory.mjs'
 import { readFileSync } from 'node:fs'
 import { argv } from 'node:process'
 import { URL } from 'node:url'
@@ -175,7 +176,6 @@ for (const s of [-1, 1]) {
   }
   for (const x of [1, 3, 5])
     box('ivory', [s * x, 1.8, 14.95], [1.96, 3.13, 0.09])
-  box('gold', [s * 1.25, 1.64, -16.907], [0.078, 2.83, 0.065])
 }
 // Frame the existing readouts without covering their signals or fill bars.
 for (const [i, { x, z }] of layout.plates.entries()) {
@@ -192,5 +192,5 @@ for (const [i, { x, z }] of layout.plates.entries()) {
 }
 for (let i = 0; i < 36; i++)
   box('pulse' + (i % 4), [5.32, 0.01, 11 - i * 0.56], [0.108, 0.016, 0.36])
-box('gold', [0, 3.075, -16.91], [2.58, 0.068, 0.064])
+victory(box, box, -17, layout.exit)
 write(argv[2], [-6.3, -0.3, -17.3], [6.3, 7.5, 15.3], 12000)

@@ -19,7 +19,7 @@ const production = [
 const approved = new Map([
   [
     'models/environment/reversal.glb',
-    'b4be41fdb8dfa6e5e03f6b92583b54cb0a852f65eb449da772a937502ddd7393',
+    '355b911a65128427d70be104d7fc36cc30ed279c4bd27f4c97a9267152090791',
   ],
   [
     'models/environment/convergence.glb',

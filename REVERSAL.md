@@ -26,6 +26,15 @@ existing door and plate assets, and all collision boxes. Time Echo drives
 the visuals from the simulation clock and the controller. Missing geometry
 or a rejected pivot preserves the procedural room and original indicators.
 
+## Victory chamber
+
+Beyond the last gate, two rows of lights lead to a gold outline matching
+the 2 × 1.4 m exit sensor. A segmented dial surrounds the final hourglass.
+Its illuminated segments, the sand and the floor guides reuse the four
+pulse materials. They turn mint when the link latches and reset with the
+cycle. The room adds no new clock, collider or material group. If the GLB
+is unavailable, the procedural exit pad and wall marker remain visible.
+
 ## Rebuilding the model
 
 The game loads `public/models/environment/reversal.glb`. To regenerate
@@ -44,14 +53,14 @@ cmp "$room/build/scene.glb" public/models/environment/reversal.glb
 ```
 
 Two independent builds produced identical GLBs and manifests. Backflow
-uses 841 boxes, 22 meshes, 19,968 vertices and 10,092 triangles within a
-12,000-triangle generation budget. The GLB weighs 561,784 bytes, up 43.2%
+uses 985 boxes, 22 meshes, 23,408 vertices and 11,820 triangles within a
+12,000-triangle generation budget. The GLB weighs 654,700 bytes, up 66.9%
 from 392,184 bytes for the earlier Blender room. Separate meshes allow
 independent gate motion, four station colours and four pulse phases.
 Review future replacements with the SHA-256 in `scripts/production-models.mjs`.
 
 ```text
-b4be41fdb8dfa6e5e03f6b92583b54cb0a852f65eb449da772a937502ddd7393
+355b911a65128427d70be104d7fc36cc30ed279c4bd27f4c97a9267152090791
 ```
 
 The selective Blender export retains the local Form approval check.
@@ -64,7 +73,9 @@ Run the [project checks](README.md#validation). Automated checks cover
 gate and window openings, moving panel clearance, closure guards, signal
 direction, latching, reset, pivot validation and the production digest.
 The objective hint disappears while the player stands on either remote
-plate and returns on leaving or resetting. Echoes alone do not hide it.
+plate. It returns on leaving until the exit unlocks, then stays hidden
+to keep the floor arrows clear until reset. Echo occupancy alone does
+not hide the hint before unlock.
 The controls and status stay at the bottom of the screen throughout play.
 The reset prompt highlights in place. Both consoles use a fixed meter
 below the symbols, independent of player and echo occupancy.
@@ -94,3 +105,7 @@ For a manual check, enable Free level access and select Reversal.
 
 Chrome completed the production preview in cycle four with 18 seconds
 remaining. Blocking the GLB in a separate run restored the fallback.
+
+### [Shared victory room](README.md#victory-rooms)
+
+The Lumen recipe embeds the shared design in the GLB. If a cached model has only the previous gold wall trim, validation rejects it and keeps the procedural exit visible.

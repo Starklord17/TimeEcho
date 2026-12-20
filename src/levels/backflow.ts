@@ -27,6 +27,11 @@ export function backflowParts(scene: Object3D) {
       throw Error('Reversal: invalid signal ' + name)
     return mesh
   }
+  // Older cached rooms have only a gold wall frame and no floor target.
+  const target = part('gold')
+  target.geometry.computeBoundingBox()
+  if (target.geometry.boundingBox!.min.y > 0.02)
+    throw Error('Reversal: missing victory floor marker')
   return {
     seals: REVERSAL_DOORS.map(({ z }, i) =>
       part('seal' + i, new Vector3(0, 1.8, z + 0.208)),

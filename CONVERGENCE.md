@@ -100,3 +100,7 @@ playwright-cli -s=gallery close
 This optional check records real cycles in both rooms, waits for the
 oldest memory hint and measures the HUD against the header and the limits
 above at 768 × 432, 800 × 450, 958 × 539, 960 × 540 and 1280 × 720.
+
+### [Shared victory room](README.md#victory-rooms)
+
+Cyan and pink flank the hourglass. The shorter gallery uses an 86% dial to keep the frame in view.

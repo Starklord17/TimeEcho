@@ -215,3 +215,7 @@ In a clean checkout at H7, the [CI commands](README.md#validation) passed 132 te
 ### Wall charge verification after the clearance fix
 
 In Chrome, the original and both corrected rooms were checked with prepared Recorder runs and the live Relay controller. One echo lit its plate while the wall bars stayed at 0%. With three echoes and the player on distinct plates, the cyan bars filled over two seconds. A stayed complete while the amber bars filled over three seconds. The door opened and restarting returned A to 0%. Rays from the outer plates to all four bars found no obstruction from the static room in any variant.
+
+### [Shared victory room](README.md#victory-rooms)
+
+Cyan and amber frame the full-size dial. The mint guides stop before the gold border so they do not cross the target.

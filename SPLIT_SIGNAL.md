@@ -80,3 +80,7 @@ Check the white gauges rising and turning mint, move forward past the
 partition, turn toward the centre and go through the gate. Chrome completed
 this route on cycle two. Blocking the room GLB in a separate run confirmed
 the fallback room, signals and HUD.
+
+### [Shared victory room](README.md#victory-rooms)
+
+Cyan and violet continue the two channels. The shorter gallery uses an 86% dial to keep the frame in view.

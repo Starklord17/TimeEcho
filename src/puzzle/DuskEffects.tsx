@@ -1,3 +1,4 @@
+import { RELAY_EXIT } from '../levels/relayLayout'
 import { duskRotors } from '../levels/duskRotors'
 import { useMemo, useRef, type RefObject } from 'react'
 import { useFrame } from '@react-three/fiber'
@@ -112,7 +113,7 @@ export function DuskEffects({
           z,
           side * 0.68,
           0.03,
-          -14.6,
+          RELAY_EXIT.z + 0.75,
           lift,
         )
     }

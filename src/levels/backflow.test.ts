@@ -10,7 +10,11 @@ import {
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { expect, it } from 'vitest'
 import { backflowParts, updateBackflow, remoteDisplay } from './backflow'
-import { REVERSAL_DOORS, REVERSAL_PLATES } from './reversalLayout'
+import {
+  REVERSAL_DOORS,
+  REVERSAL_EXIT,
+  REVERSAL_PLATES,
+} from './reversalLayout'
 import { DOOR_TRAVEL } from '../puzzle/PuzzleController'
 import { PLAYER } from '../player/PlayerController'
 
@@ -29,6 +33,13 @@ it('rejects displaced gates, missing paths and stale geometry', async () => {
   parts.seals[1].position.y = 1.8
   parts.pulses[3].removeFromParent()
   expect(() => backflowParts(scene)).toThrow(/pulse3/)
+})
+
+it('rejects a cached wall-only exit before hiding the procedural target', async () => {
+  const { scene } = await load()
+  const target = scene.getObjectByName('Return_gold') as Mesh
+  target.geometry.translate(0, 0.22, 0)
+  expect(() => backflowParts(scene)).toThrow(/victory floor/)
 })
 
 it('reverses flow for the far station, latches on full charge and resets', async () => {
@@ -99,6 +110,13 @@ it('follows actual lift during guarded closure and clears all three openings', a
       new Vector3(1.19, 3.3, z + 0.5),
     ),
   ])
+  // The victory floor and dial must leave the route from the last gate clear.
+  zones.push(
+    new Box3(
+      new Vector3(REVERSAL_EXIT.x - 1, 0.03, REVERSAL_EXIT.z - 0.7),
+      new Vector3(REVERSAL_EXIT.x + 1, 2.5, REVERSAL_DOORS[2].z - 0.15),
+    ),
+  )
   const face = new Triangle()
   let count = 0
   scene.traverseVisible((m) => {
@@ -117,7 +135,7 @@ it('follows actual lift during guarded closure and clears all three openings', a
       count++
     }
   })
-  expect(count).toBe(10092 - 3 * 16 * 12)
+  expect(count).toBe(11820 - 3 * 16 * 12)
   updateBackflow(parts, 0, null)
   expect(parts.gates.every((g) => !g.visible)).toBe(true)
   expect(
@@ -161,5 +179,32 @@ it.each([
         expect(((1 - point.y) * h) / 2).toBeLessThan(h - 60)
       }
     }
+  }
+})
+
+it('frames the exit sensor in gold and exposes the illuminated dial from the last gate', async () => {
+  const { scene, parts } = await load()
+  updateBackflow(parts, 1, { doorOpen: true, charge: 1 })
+  scene.updateMatrixWorld(true)
+  const { x, z } = REVERSAL_EXIT
+  const down = new Vector3(0, -1, 0)
+  for (const side of [-1, 1]) {
+    for (const [dx, dz] of [
+      [side * 0.965, 0],
+      [0, side * 0.665],
+    ]) {
+      const ray = new Raycaster(new Vector3(x + dx, 1, z + dz), down)
+      expect(ray.intersectObject(scene)[0].object.name).toBe('Return_gold')
+    }
+  }
+  const eye = new Vector3(x, 1.66, REVERSAL_DOORS[2].z - 0.6)
+  for (const [y, name] of [
+    [2.47, 'Return_gold'],
+    [2.08, 'Return_pulse2'],
+  ] as const) {
+    const direction = new Vector3(x, y, -16.87).sub(eye).normalize()
+    expect(
+      new Raycaster(eye, direction).intersectObject(scene)[0].object.name,
+    ).toBe(name)
   }
 })
