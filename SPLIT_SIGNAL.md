@@ -23,8 +23,8 @@ without relying on colour. Floor chevrons mark the fork at spawn.
 
 The runtime validates the three dynamic meshes before displaying the room.
 A missing asset, missing channel or misplaced gauge pivot preserves the
-procedural room and its original signal and bar placements. Convergence
-uses the same station component with its original layout.
+procedural room and its original signal and bar placements. [Convergence](CONVERGENCE.md)
+shares the gallery shell and station component with its own three dials.
 
 ## Offline generation
 
@@ -64,16 +64,12 @@ corridors and cross aisles, door travel and production model substitution.
 
 The triangle and circle are mounted on the front of the dividers at
 X = ±2 m, Y = 1.51 m. The symbols extend to Z = 4.154 m, inside the
-4.16 m camera clearance limit. This keeps both paths labelled without
-changing the HUD or colliders.
-
-The regression test projects the shipped glyph faces from the player spawn
-at 1024 × 768, 900 × 720, 960 × 540, 1280 × 720 and 1440 × 900. It checks
-the side margins, reserves the top 235 pixels for the second-cycle HUD
-and raycasts to each front triangle centre to catch occlusion.
-Chrome showed the second-cycle HUD ending at Y = 229 px in all five
-viewports. The 235 px test limit includes 6 px of padding. Recheck these
-bounds when changing the overlay or camera.
+4.16 m camera clearance limit. The entrance test projects the shipped glyphs
+from spawn and checks side margins and occlusion in eight viewports.
+With one memory the HUD ends at 173 px in windows below 540 px high
+and at 229 px in taller windows. The test reserves another 6 px below it.
+See the [shared browser regression](CONVERGENCE.md#compact-cycle-hud)
+for the two gallery layouts and the height breakpoint.
 
 ### Gameplay check
 

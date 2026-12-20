@@ -1,3 +1,5 @@
+import { triadParts } from '../levels/triad'
+import { TriadEffects } from '../puzzle/TriadEffects'
 import { splitChannels } from '../levels/splitChannels'
 import { SplitEffects } from '../puzzle/SplitEffects'
 import { emptyBands } from '../levels/emptyPulse'
@@ -31,6 +33,7 @@ export function GameScene({ levelId }: { levelId: LevelId }) {
     (scene: Parameters<typeof validateEnvironmentAsset>[0]) => {
       validateEnvironmentAsset(scene, levelId)
       if (dusk) duskRotors(scene)
+      if (levelId === 'convergence') triadParts(scene)
       if (levelId === 'split-signal') splitChannels(scene)
       if (levelId === 'empty-room') emptyBands(scene)
     },
@@ -53,6 +56,9 @@ export function GameScene({ levelId }: { levelId: LevelId }) {
           )}
           {levelId === 'split-signal' && (
             <SplitEffects scene={environment} runtime={puzzle} loop={loop} />
+          )}
+          {levelId === 'convergence' && (
+            <TriadEffects scene={environment} runtime={puzzle} loop={loop} />
           )}
           {dusk && <DuskEffects scene={environment} runtime={puzzle} />}
           <EnvironmentLighting

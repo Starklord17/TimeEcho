@@ -1,3 +1,4 @@
+import { gallery, glyph } from './gallery.mjs'
 import { URL } from 'node:url'
 import { readFileSync } from 'node:fs'
 import { argv } from 'node:process'
@@ -31,48 +32,7 @@ const { box, write } = room(
   { charge: [0, 0.42, layout.door.z] },
 )
 
-box('shadow', [0, -0.165, 0], [16.6, 0.27, 18.6])
-for (const { position, size } of layout.boxes.slice(1))
-  box('shadow', position, size)
-for (let x = -7; x <= 7; x += 2) {
-  for (let z = -8; z <= 8; z += 2)
-    box('tile', [x, -0.015, z], [1.976, 0.03, 1.976])
-  // Leave a slot above the sliding door.
-  for (let z = -8.5; z <= 8.5; z++) {
-    const gap = Math.abs(x) === 1 && Math.abs(z + 6) === 0.5
-    box(
-      'frame',
-      [x, 3.67, z + (gap ? Math.sign(z + 6) * 0.08 : 0)],
-      [1.98, 0.14, gap ? 0.66 : 0.98],
-    )
-  }
-}
-box('shadow', [0, 7.45, -6], [2.8, 0.1, 0.6])
-for (const {
-  position: [x, , z],
-} of layout.fixtures) {
-  box('shadow', [x, 3.545, z], [2.08, 0.1, 0.42])
-  box('glass', [x, 3.482, z], [1.84, 0.04, 0.18])
-}
-
-// A segmented outline matches the glyph on the physical plate.
-function glyph(material, x, y, z, radius, sides, depth = 0.034) {
-  const half = Math.PI / sides
-  for (let i = 0; i < sides; i++) {
-    const a = 2 * i * half
-    const d = radius * Math.cos(half)
-    box(
-      material,
-      [x + d * Math.sin(a), y - d * Math.cos(a), z],
-      [
-        2 * radius * Math.sin(half) * (sides === 3 ? 0.88 : 0.92),
-        radius * 0.095,
-        depth,
-      ],
-      (i * 360) / sides,
-    )
-  }
-}
+gallery(box, layout)
 
 for (const { x, z } of layout.plates) {
   const s = Math.sign(x),
@@ -101,7 +61,7 @@ for (const { x, z } of layout.plates) {
   const sign = s * 2
   box('frame', [sign, 1.51, 4.105], [0.6, 0.66, 0.04])
   box('shadow', [sign, 1.51, 4.128], [0.55, 0.59, 0.01])
-  glyph(channel, sign, 1.51, 4.145, 0.226, sides, 0.018)
+  glyph(box, channel, sign, 1.51, 4.145, 0.226, sides, 0.018)
   for (const flank of [-1, 1]) {
     box(tint, [sign, 1.51 + flank * 0.276, 4.141], [0.26, 0.016, 0.012])
     box('porcelain', [sign + flank * 0.282, 1.51, 4.128], [0.018, 0.46, 0.01])
@@ -161,9 +121,9 @@ for (const { x, z } of layout.plates) {
   box('charge', [1.38 * s, 1.8, -5.735], [0.092, 2.76, 0.044])
   box('frame', [x, 1.8, -5.808], [3.3, 3.49, 0.08])
   box('shadow', [x, 1.8, -5.75], [2.91, 2.92, 0.04])
-  glyph('porcelain', x, 1.78, -5.704, 1.23, sides)
-  glyph(channel, x, 1.78, -5.704, 0.91, sides)
-  glyph(tint, x, 1.78, -5.704, 0.49, sides)
+  glyph(box, 'porcelain', x, 1.78, -5.704, 1.23, sides)
+  glyph(box, channel, x, 1.78, -5.704, 0.91, sides)
+  glyph(box, tint, x, 1.78, -5.704, 0.49, sides)
   for (const flank of [-1, 1]) {
     box('charge', [x + flank * 1.37, 1.8, -5.659], [0.058, 2.76, 0.036])
     for (let i = 0; i < 7; i++)

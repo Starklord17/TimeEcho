@@ -86,7 +86,11 @@ export function GameOverlay() {
           <span>{level.name}</span>
         </div>
       )}
-      <div className="cycle-hud" aria-label="Cycle status">
+      <div
+        className="cycle-hud"
+        data-level={currentLevel}
+        aria-label="Cycle status"
+      >
         <span>CYCLE {cycle.toString().padStart(2, '0')}</span>
         <strong>
           {Math.floor(remainingSeconds / 60)

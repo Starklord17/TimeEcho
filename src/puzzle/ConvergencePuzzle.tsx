@@ -17,6 +17,7 @@ export function ConvergencePuzzle({
     <StationPuzzle
       runtimeRef={runtimeRef}
       createController={ConvergenceController}
+      display="triad"
       plates={CONVERGENCE_PLATES}
       door={CONVERGENCE_DOOR}
       exit={CONVERGENCE_EXIT}

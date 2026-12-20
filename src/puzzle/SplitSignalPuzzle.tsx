@@ -17,7 +17,7 @@ export function SplitSignalPuzzle({
     <StationPuzzle
       runtimeRef={runtimeRef}
       createController={SplitSignalController}
-      baySignals
+      display="bay"
       plates={SPLIT_PLATES}
       door={SPLIT_DOOR}
       exit={SPLIT_EXIT}

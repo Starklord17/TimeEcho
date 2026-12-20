@@ -18,6 +18,10 @@ const production = [
 
 const approved = new Map([
   [
+    'models/environment/convergence.glb',
+    '17df242be057111b176736035ca9667df69179bd2ef2f83fdae93f0c5f28d0ad',
+  ],
+  [
     'models/environment/split-signal.glb',
     'f99a185c0c5bad0380d03b422ca1b7593c81ed7257f73d3fe9d83069721f9f57',
   ],

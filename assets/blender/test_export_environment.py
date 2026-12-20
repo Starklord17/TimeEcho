@@ -18,6 +18,9 @@ class ExportReportTest(unittest.TestCase):
     def test_split_signal_reference(self):
         self.check_reference('split-signal')
 
+    def test_convergence_reference(self):
+        self.check_reference('convergence')
+
     def check_reference(self, level):
         with TemporaryDirectory() as directory:
             base = Path(directory)

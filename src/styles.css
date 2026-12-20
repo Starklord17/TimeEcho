@@ -316,6 +316,22 @@ kbd {
   }
 }
 
+/* Keep all memory rows above the divider signs in short gallery views. */
+@media (height < 540px) {
+  .cycle-hud:is([data-level='convergence'], [data-level='split-signal']) {
+    top: 68px;
+    gap: 3px;
+    line-height: 14px;
+  }
+  .cycle-hud:is([data-level='convergence'], [data-level='split-signal'])
+    strong {
+    line-height: 46px;
+  }
+  .cycle-hud:is([data-level='convergence'], [data-level='split-signal']) small {
+    line-height: 11px;
+  }
+}
+
 .welcome {
   max-height: calc(100vh - 170px);
   overflow-y: auto;

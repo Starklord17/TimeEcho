@@ -20,7 +20,7 @@ export function StationPuzzle({
   plates,
   door,
   exit,
-  baySignals = false,
+  display = 'standard',
 }: {
   runtimeRef: RefObject<PuzzleRuntime | null>
   createController: new (
@@ -30,7 +30,7 @@ export function StationPuzzle({
   plates: readonly Position[]
   door: Position
   exit: Position
-  baySignals?: boolean
+  display?: 'standard' | 'bay' | 'triad'
 }) {
   const { world, rapier } = useRapier()
   const controller = useRef<StationRuntime>(null)
@@ -38,6 +38,8 @@ export function StationPuzzle({
   const [signals, setSignals] = useState(0)
   const previous = useRef(0)
   const environment = useEnvironmentReady()
+  const baySignals = environment && display === 'bay'
+  const triad = environment && display === 'triad'
   useEffect(() => {
     const puzzle = new createController(world, rapier)
     controller.current = puzzle
@@ -81,8 +83,9 @@ export function StationPuzzle({
               index={index}
             />
             <group
+              visible={!triad}
               position={
-                environment && baySignals
+                baySignals
                   ? [position.x, 1.78, door.z + 0.34]
                   : [-1.7, 2.65 - index * 0.65, door.z + 0.174]
               }
@@ -106,10 +109,9 @@ export function StationPuzzle({
         position={door}
       />
       <group
+        visible={!triad}
         position={
-          environment && baySignals
-            ? [-2.58, 0.8, door.z + 0.34]
-            : [-2.8, 0.8, door.z + 0.18]
+          baySignals ? [-2.58, 0.8, door.z + 0.34] : [-2.8, 0.8, door.z + 0.18]
         }
       >
         <mesh>

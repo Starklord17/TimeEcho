@@ -10,9 +10,28 @@ import layout from '../../assets/blender/environment-layout.json'
 import type { LevelId } from './levelMetadata'
 import type { TimeLoop } from '../time-loop/TimeLoop'
 
-function splitLight([x, , z]: number[]) {
-  if (z < -6) return '#ffdaaa'
-  return x < 0 ? '#91eafe' : x > 0 ? '#c5acff' : '#e2f5ff'
+function triadLight([x, , z]: number[]) {
+  if (z < -6) return '#ffce87'
+  return x < 0 ? '#91e8ff' : x > 0 ? '#ffb7cf' : '#ffdfaa'
+}
+function fixtureColor(level: LevelId, position: number[], dusk: boolean) {
+  const [x, , z] = position
+  if (dusk) return z < 0 ? '#ffcc94' : '#8de5f1'
+  if (level === 'empty-room') return z < -3 ? '#ffdaaa' : '#c0ebf5'
+  if (level === 'convergence') return triadLight(position)
+  if (level === 'split-signal') {
+    if (z < -6) return '#ffdaaa'
+    return x < 0 ? '#91eafe' : x > 0 ? '#c5acff' : '#e2f5ff'
+  }
+  return '#d5e8ef'
+}
+
+const ambient: Record<LevelId, number> = {
+  'empty-room': 1.85,
+  'split-signal': 1.85,
+  convergence: 1.85,
+  relay: 2.4,
+  reversal: 1.25,
 }
 
 const clear = /* @__PURE__ */ new Color('#89ffcb')
@@ -48,17 +67,7 @@ export function EnvironmentLighting({
   })
   return (
     <>
-      <hemisphereLight
-        args={[
-          '#c5d8e2',
-          '#263239',
-          levelId === 'relay'
-            ? 2.4
-            : levelId === 'empty-room' || levelId === 'split-signal'
-              ? 1.85
-              : 1.25,
-        ]}
-      />
+      <hemisphereLight args={['#c5d8e2', '#263239', ambient[levelId]]} />
       {fixtures.map((fixture, index) => (
         <pointLight
           key={fixture.id}
@@ -75,19 +84,7 @@ export function EnvironmentLighting({
           intensity={fixture.watts * 0.075}
           distance={10}
           decay={2}
-          color={
-            levelId === 'split-signal'
-              ? splitLight(fixture.position)
-              : duskRuntime
-                ? fixture.position[2] < 0
-                  ? '#ffcc94'
-                  : '#8de5f1'
-                : levelId === 'empty-room'
-                  ? fixture.position[2] < -3
-                    ? '#ffdaaa'
-                    : '#c0ebf5'
-                  : '#d5e8ef'
-          }
+          color={fixtureColor(levelId, fixture.position, !!duskRuntime)}
         />
       ))}
     </>
