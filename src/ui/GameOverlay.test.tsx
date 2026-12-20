@@ -27,7 +27,7 @@ beforeAll(async () => {
 })
 
 it.each([2, 3])(
-  'clears the objective only for the player at remote plate %i',
+  'moves controls and clears the objective only for the player at remote plate %i',
   (index) => {
     const world = new RAPIER.World({ x: 0, y: -9.81, z: 0 })
     const puzzle = new ReversalController(world, RAPIER)
@@ -43,19 +43,28 @@ it.each([2, 3])(
       store().setLevelAccessMode('free')
       store().selectLevel('reversal')
       store().setLocked(true)
-      for (const dz of [-0.35, 0, 0.35]) {
+      for (const dz of [-0.6, -0.567, -0.35, 0, 0.35, 0.6]) {
         puzzle.update({ ...remote, z: remote.z + dz }, [plates[5 - index]])
         const hud = render()
+        expect(hud).toContain('data-remote-console="true"')
+        expect(hud).toContain('Release mouse')
         expect(hud).not.toContain('class="objective"')
         expect(hud).toContain('class="crosshair"')
         expect(hud).toContain('reset-control is-highlighted')
         // Aggregate player and Echo occupancy stays the same.
         puzzle.update(plates[0], [remote])
-        expect(render()).toContain('class="objective"')
+        const support = render()
+        expect(support).toContain('class="objective"')
+        expect(support).not.toContain('data-remote-console')
       }
       puzzle.update(remote, [])
       expect(render()).not.toContain('class="objective"')
+      store().setLocked(false)
+      expect(render()).not.toContain('data-remote-console')
+      store().setFallback(true)
+      expect(render()).toContain('data-remote-console="true"')
       puzzle.reset()
+      expect(render()).not.toContain('data-remote-console')
       expect(render()).toContain('class="objective"')
       puzzle.update(remote, [])
       render()

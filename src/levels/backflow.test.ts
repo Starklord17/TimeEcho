@@ -139,7 +139,7 @@ it.each([
   const camera = new PerspectiveCamera(70, w / h, 0.05, 80)
   const ray = new Raycaster()
   for (const { x, z } of REVERSAL_PLATES.slice(2)) {
-    for (const dz of [-0.35, 0, 0.35]) {
+    for (const dz of [-0.6, -0.567, -0.35, 0, 0.35, 0.6]) {
       camera.position.set(
         x,
         PLAYER.radius + PLAYER.halfHeight + PLAYER.eyeOffset + 0.02,
@@ -157,8 +157,10 @@ it.each([
         expect(ray.intersectObject(scene)).toHaveLength(0)
         point.project(camera)
         expect(Math.abs(point.x)).toBeLessThan(1)
-        // The hint is hidden on these plates. Keep the meter above the controls.
-        expect(((1 - point.y) * h) / 2).toBeLessThan(h - 60)
+        // The browser regression verifies that the controls stay above mid-screen.
+        expect(point.y).toBeGreaterThan(-1)
+        point.set(x + dx, remoteDisplay.barY + 0.039, z - 1.5 + 0.09)
+        expect(point.project(camera).y).toBeLessThan(0)
       }
     }
   }

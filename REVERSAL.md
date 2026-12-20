@@ -65,10 +65,24 @@ gate and window openings, moving panel clearance, closure guards, signal
 direction, latching, reset, pivot validation and the production digest.
 The objective hint disappears while the player stands on either remote
 plate and returns on leaving or resetting. Echoes alone do not hide it.
-The crosshair and reset prompt remain visible. The HUD test uses Rapier
-sensors and renders the overlay. The projection test checks clearance
-above the controls from each plate centre and 35 cm forward and back
-with a level camera at five viewport sizes from 768 × 432 to 1440 × 900.
+During active play on a remote plate, the controls and status move below
+the header, leaving the lower half clear for the meter. The crosshair
+and reset prompt remain visible. Pausing restores the normal footer.
+
+The HUD test uses Rapier sensors and renders the overlay. Projection
+checks cover both consoles from the centre and offsets up to 60 cm in
+either direction, including 56.7 cm towards the console where the old
+footer crossed the fill. At closer range, look down to frame the meter.
+The browser check walks onto the near hexagon, measures the footer
+against the header, cycle and room label at five sizes from 768 × 432 to
+1440 × 900, then steps off to verify that controls return to the bottom.
+With a production preview running on port 4173, run
+
+```sh
+playwright-cli -s=backflow open http://localhost:4173/ --browser chrome
+playwright-cli -s=backflow run-code --filename=scripts/check-reversal-hud.js
+playwright-cli -s=backflow close
+```
 
 For a manual check, enable Free level access and select Reversal.
 
