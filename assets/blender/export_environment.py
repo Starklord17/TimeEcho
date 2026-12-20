@@ -33,7 +33,7 @@ def export(scene_name, names, target):
         for child in [obj, *obj.children_recursive]:
             child.select_set(True)
     destination = OUT / target
-    if target in ('empty-room.glb', 'split-signal.glb', 'convergence.glb'):
+    if target in ('empty-room.glb', 'split-signal.glb', 'convergence.glb', 'reversal.glb'):
         destination = BASE / 'output' / f'{Path(target).stem}-blender-reference.glb'
     destination.parent.mkdir(parents=True, exist_ok=True)
     result = bpy.ops.export_scene.gltf(filepath=str(destination), export_format='GLB',

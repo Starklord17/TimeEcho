@@ -6,6 +6,7 @@ export type PuzzleDoor = { id: string; open: boolean; lift: number }
 export interface PuzzleRuntime {
   readonly platePlayer: boolean
   readonly plateEcho: boolean
+  readonly playerAtRemote?: boolean
   readonly doorOpen: boolean
   readonly doorLift: number
   readonly doors?: readonly PuzzleDoor[]

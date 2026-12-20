@@ -48,11 +48,7 @@ function Simulation({ loop }: { loop: TimeLoop }) {
       { x: 0, y: 0.91, z: 4 },
       echoes.sample(state.runs, loop.elapsedSeconds),
     )
-    state.publishPuzzle(
-      puzzle.current.platePlayer,
-      puzzle.current.plateEcho,
-      puzzle.current.doorOpen,
-    )
+    state.publishPuzzle(puzzle.current)
     state.publishCycle(loop.cycle, loop.remainingSeconds)
   })
   return (

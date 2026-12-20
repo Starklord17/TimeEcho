@@ -21,12 +21,19 @@ class ExportReportTest(unittest.TestCase):
     def test_convergence_reference(self):
         self.check_reference('convergence')
 
+    def test_reversal_reference(self):
+        self.check_reference('reversal')
+
     def check_reference(self, level):
         with TemporaryDirectory() as directory:
             base = Path(directory)
             script = base / 'assets/blender/export_environment.py'
             script.parent.mkdir(parents=True)
             shutil.copyfile(Path(__file__).with_name(script.name), script)
+            if level == 'reversal':
+                review = base / 'docs/phase-11-review/art/milestone-reviews.json'
+                review.parent.mkdir(parents=True)
+                review.write_text(json.dumps({'form': {'status': 'approved'}}))
             production = base / f'public/models/environment/{level}.glb'
             production.parent.mkdir(parents=True)
             production.write_bytes(b'production')

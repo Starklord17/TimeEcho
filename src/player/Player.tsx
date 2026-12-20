@@ -88,14 +88,7 @@ export function Player({
       echoes.sample(useGameStore.getState().runs, 0),
       0,
     )
-    if (puzzle.current)
-      useGameStore
-        .getState()
-        .publishPuzzle(
-          puzzle.current.platePlayer,
-          puzzle.current.plateEcho,
-          puzzle.current.doorOpen,
-        )
+    if (puzzle.current) useGameStore.getState().publishPuzzle(puzzle.current)
   }
 
   useBeforePhysicsStep(() => {
@@ -134,13 +127,7 @@ export function Player({
       body.current.translation(),
       echoes.sample(useGameStore.getState().runs, loop.elapsedSeconds),
     )
-    useGameStore
-      .getState()
-      .publishPuzzle(
-        puzzle.current.platePlayer,
-        puzzle.current.plateEcho,
-        puzzle.current.doorOpen,
-      )
+    useGameStore.getState().publishPuzzle(puzzle.current)
     rotation.current.setFromQuaternion(camera.quaternion, 'YXZ')
     // 90 degrees/second, synchronized with physics and recording (not key repeat).
     rotation.current.y -= input.lookRight * (Math.PI / 2) * PHYSICS_STEP

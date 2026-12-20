@@ -1,3 +1,4 @@
+import type { PuzzleRuntime } from '../puzzle/PuzzleRuntime'
 import type { RelayController } from '../puzzle/RelayController'
 import type { RecordedRun } from '../recording/Recorder'
 import { LEVELS, levelMetadata, type LevelId } from '../levels/levelMetadata'
@@ -15,15 +16,12 @@ type GameState = {
   resetSession: () => void
   relayStatus: { phase: RelayController['phase']; percent: number } | null
   platePlayer: boolean
+  playerAtRemote: boolean
   plateEcho: boolean
   doorOpen: boolean
   completed: boolean
   completeLevel: () => void
-  publishPuzzle: (
-    platePlayer: boolean,
-    plateEcho: boolean,
-    doorOpen: boolean,
-  ) => void
+  publishPuzzle: (puzzle: PuzzleRuntime) => void
   runs: readonly RecordedRun[]
   saveRun: (run: RecordedRun) => void
   cycle: number
@@ -49,6 +47,7 @@ function freshSession(currentLevel: LevelId, sessionId: number) {
     cyclePhase: 'PLAYING' as const,
     relayStatus: null,
     platePlayer: false,
+    playerAtRemote: false,
     plateEcho: false,
     doorOpen: false,
     completed: false,
@@ -98,6 +97,7 @@ export const useGameStore = create<GameState>((set) => ({
     set((state) => freshSession(state.currentLevel, state.sessionId + 1)),
   relayStatus: null,
   platePlayer: false,
+  playerAtRemote: false,
   plateEcho: false,
   doorOpen: false,
   completed: false,
@@ -117,14 +117,20 @@ export const useGameStore = create<GameState>((set) => ({
             : state.unlockedLevels,
       }
     }),
-  publishPuzzle: (platePlayer, plateEcho, doorOpen) => {
+  publishPuzzle: ({
+    platePlayer,
+    plateEcho,
+    doorOpen,
+    playerAtRemote = false,
+  }) => {
     const state = useGameStore.getState()
     if (
       state.platePlayer !== platePlayer ||
+      state.playerAtRemote !== playerAtRemote ||
       state.plateEcho !== plateEcho ||
       state.doorOpen !== doorOpen
     )
-      set({ platePlayer, plateEcho, doorOpen })
+      set({ platePlayer, plateEcho, doorOpen, playerAtRemote })
   },
   runs: [],
   saveRun: (run) =>

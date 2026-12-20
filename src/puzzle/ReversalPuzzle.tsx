@@ -11,6 +11,8 @@ import { ReversalController } from './ReversalController'
 import type { PuzzleRuntime } from './PuzzleRuntime'
 import { PressurePlateVisual } from './PressurePlateVisual'
 import { DoorVisual } from './DoorVisual'
+import { useEnvironmentReady } from '../levels/environmentContext'
+import { remoteDisplay } from '../levels/backflow'
 import { PuzzleSignal } from './PuzzleSignal'
 
 function ChargeIndicator({
@@ -69,6 +71,7 @@ export function ReversalPuzzle({
 }: {
   runtimeRef: RefObject<PuzzleRuntime | null>
 }) {
+  const backflow = useEnvironmentReady()
   const { world, rapier } = useRapier()
   const [signals, setSignals] = useState(0)
   const previous = useRef(0)
@@ -134,14 +137,30 @@ export function ReversalPuzzle({
       {[11, -6].map((z) => (
         <group key={z} position={[4, 0, z - 1.5]}>
           {[2, 3].map((index) => (
-            <group key={index} position={[(index - 2.5) * 0.75, 1.3, 0.11]}>
+            <group
+              key={index}
+              scale={backflow ? remoteDisplay.scale : 1}
+              position={[
+                (index - 2.5) * 0.75,
+                backflow ? remoteDisplay.iconY : 1.3,
+                0.11,
+              ]}
+            >
               <PuzzleSignal index={index} active={occupied(index)} />
             </group>
           ))}
-          <ChargeIndicator runtimeRef={runtimeRef} position={[0, 0.65, 0.12]} />
+          <group
+            scale={[1, backflow ? 0.65 : 1, 1]}
+            position={[0, backflow ? remoteDisplay.barY : 0.65, 0.12]}
+          >
+            <ChargeIndicator runtimeRef={runtimeRef} position={[0, 0, 0]} />
+          </group>
         </group>
       ))}
-      <ChargeIndicator runtimeRef={runtimeRef} position={[2.4, 1.3, -9.8]} />
+      <ChargeIndicator
+        runtimeRef={runtimeRef}
+        position={backflow ? [3.69, 1.9, -9.74] : [2.4, 1.3, -9.8]}
+      />
       {[
         { plate: 0, end: 6.5 },
         { plate: 1, end: -1.5 },

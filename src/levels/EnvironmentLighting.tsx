@@ -23,6 +23,10 @@ function fixtureColor(level: LevelId, position: number[], dusk: boolean) {
     if (z < -6) return '#ffdaaa'
     return x < 0 ? '#91eafe' : x > 0 ? '#c5acff' : '#e2f5ff'
   }
+  if (level === 'reversal') {
+    if (z < -10) return '#ffda94'
+    return x < 0 ? '#92dbff' : '#ffae97'
+  }
   return '#d5e8ef'
 }
 
@@ -31,7 +35,7 @@ const ambient: Record<LevelId, number> = {
   'split-signal': 1.85,
   convergence: 1.85,
   relay: 2.4,
-  reversal: 1.25,
+  reversal: 1.85,
 }
 
 const clear = /* @__PURE__ */ new Color('#89ffcb')

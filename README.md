@@ -101,6 +101,8 @@ is absent. The workflow has read-only repository access and does not deploy.
 
 [Convergence · Triad](CONVERGENCE.md) shows all three stations and their shared charge from each plate. Its segmented rings align when the player and both echoes synchronize.
 
+[Reversal · Backflow](REVERSAL.md) uses three moving hourglasses and a reversible pulse to link the two remote stations across four chambers.
+
 Relay ships with [animated Dusk 2](RELAY.md#dusk-2-architecture) by default. Select Relay without a query string. No Lumen installation or private recipes are needed to build or play.
 
 The default suite covers the shipped room, [Relay HUD resets](RELAY.md#relay-status-and-camera-clearance), rotor validation and camera clearance during door travel.
