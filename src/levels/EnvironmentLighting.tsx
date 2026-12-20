@@ -10,6 +10,34 @@ import layout from '../../assets/blender/environment-layout.json'
 import type { LevelId } from './levelMetadata'
 import type { TimeLoop } from '../time-loop/TimeLoop'
 
+function triadLight([x, , z]: number[]) {
+  if (z < -6) return '#ffce87'
+  return x < 0 ? '#91e8ff' : x > 0 ? '#ffb7cf' : '#ffdfaa'
+}
+function fixtureColor(level: LevelId, position: number[], dusk: boolean) {
+  const [x, , z] = position
+  if (dusk) return z < 0 ? '#ffcc94' : '#8de5f1'
+  if (level === 'empty-room') return z < -3 ? '#ffdaaa' : '#c0ebf5'
+  if (level === 'convergence') return triadLight(position)
+  if (level === 'split-signal') {
+    if (z < -6) return '#ffdaaa'
+    return x < 0 ? '#91eafe' : x > 0 ? '#c5acff' : '#e2f5ff'
+  }
+  if (level === 'reversal') {
+    if (z < -10) return '#ffda94'
+    return x < 0 ? '#92dbff' : '#ffae97'
+  }
+  return '#d5e8ef'
+}
+
+const ambient: Record<LevelId, number> = {
+  'empty-room': 1.85,
+  'split-signal': 1.85,
+  convergence: 1.85,
+  relay: 2.4,
+  reversal: 1.85,
+}
+
 const clear = /* @__PURE__ */ new Color('#89ffcb')
 export function EnvironmentLighting({
   levelId,
@@ -43,26 +71,24 @@ export function EnvironmentLighting({
   })
   return (
     <>
-      <hemisphereLight
-        args={['#c5d8e2', '#263239', levelId === 'relay' ? 2.4 : 1.25]}
-      />
+      <hemisphereLight args={['#c5d8e2', '#263239', ambient[levelId]]} />
       {fixtures.map((fixture, index) => (
         <pointLight
           key={fixture.id}
           ref={(light) => {
             lights.current[index] = light
           }}
-          position={[fixture.position[0], 3.35, fixture.position[2]]}
+          position={[
+            fixture.position[0],
+            3.35,
+            levelId === 'empty-room' && fixture.position[2] === 0
+              ? 1.65
+              : fixture.position[2],
+          ]}
           intensity={fixture.watts * 0.075}
           distance={10}
           decay={2}
-          color={
-            duskRuntime
-              ? fixture.position[2] < 0
-                ? '#ffcc94'
-                : '#8de5f1'
-              : '#d5e8ef'
-          }
+          color={fixtureColor(levelId, fixture.position, !!duskRuntime)}
         />
       ))}
     </>

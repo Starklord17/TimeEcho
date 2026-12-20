@@ -151,6 +151,25 @@ footer {
   font-size: 11px;
   color: #e1e9e3;
 }
+/* Keep the lower half clear for either Reversal console, even at close range. */
+.overlay[data-remote-console] header {
+  order: -2;
+}
+.overlay[data-remote-console] footer {
+  order: -1;
+  margin-top: 14px;
+  background: #10191bd9;
+  box-shadow: 0 0 0 7px #10191bd9;
+  border-radius: 4px;
+}
+.overlay[data-remote-console] .room-label {
+  margin-top: 16px;
+}
+@media (max-width: 600px) {
+  .overlay[data-remote-console] footer {
+    margin-right: 146px;
+  }
+}
 .controls {
   display: flex;
   gap: 26px;
@@ -313,6 +332,22 @@ kbd {
   .cycle-hud small {
     max-width: 140px;
     text-align: right;
+  }
+}
+
+/* Keep all memory rows above the divider signs in short gallery views. */
+@media (height < 540px) {
+  .cycle-hud:is([data-level='convergence'], [data-level='split-signal']) {
+    top: 68px;
+    gap: 3px;
+    line-height: 14px;
+  }
+  .cycle-hud:is([data-level='convergence'], [data-level='split-signal'])
+    strong {
+    line-height: 46px;
+  }
+  .cycle-hud:is([data-level='convergence'], [data-level='split-signal']) small {
+    line-height: 11px;
   }
 }
 

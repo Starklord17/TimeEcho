@@ -2,7 +2,7 @@
 
 Time Echo is a browser-based first-person temporal puzzle game. Every cycle records
 the player's movement, then replays saved runs as Echoes that can activate room
-sensors. The current build contains four connected puzzle levels and a
+sensors. The current build contains five connected puzzle levels and a
 Blender-authored Echo character. Unlocked levels can be replayed during the current session;
 reloading the page resets progress.
 
@@ -85,13 +85,23 @@ To reproduce the checks from a clean checkout, run these commands in order.
 pnpm install --frozen-lockfile
 pnpm typecheck
 pnpm test
+python3 assets/blender/test_export_environment.py
 pnpm lint
 pnpm build:check
 ```
 
+The export report test uses the Python 3 standard library and a simulated Blender API.
 The last step builds the game and checks the production import graph, size
 budgets and approved GLBs. It also checks that the development Relay selector
 is absent. The workflow has read-only repository access and does not deploy.
+
+[Empty Room · First Pulse](EMPTY_ROOM.md) uses a responsive waveform and a triangular plate signal. Its Lumen recipe, asset checks and reproduction steps are documented with the level.
+
+[Split Signal · Counterpoint](SPLIT_SIGNAL.md) pairs a cyan triangle with a violet circle. Both stations and the gate show the same live charge.
+
+[Convergence · Triad](CONVERGENCE.md) shows all three stations and their shared charge from each plate. Its segmented rings align when the player and both echoes synchronize.
+
+[Reversal · Backflow](REVERSAL.md) uses three moving hourglasses and a reversible pulse to link the two remote stations across four chambers.
 
 Relay ships with [animated Dusk 2](RELAY.md#dusk-2-architecture) by default. Select Relay without a query string. No Lumen installation or private recipes are needed to build or play.
 

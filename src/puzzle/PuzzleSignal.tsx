@@ -1,8 +1,10 @@
 export function PuzzleSignal({
   index = 0,
+  activeColor = '#d9fbff',
   active,
 }: {
   index?: number
+  activeColor?: string
   active: boolean
 }) {
   return (
@@ -17,7 +19,7 @@ export function PuzzleSignal({
           index === 0 ? 3 : index === 1 ? 32 : index === 2 ? 4 : 6,
         ]}
       />
-      <meshBasicMaterial color={active ? '#d9fbff' : '#727d83'} />
+      <meshBasicMaterial color={active ? activeColor : '#727d83'} />
     </mesh>
   )
 }

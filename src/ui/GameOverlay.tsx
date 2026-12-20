@@ -63,11 +63,15 @@ export function GameOverlay() {
   const fallback = useGameStore((state) => state.fallback)
   const active = locked || fallback
   const platePlayer = useGameStore((state) => state.platePlayer)
+  const playerAtRemote = useGameStore((state) => state.playerAtRemote)
   const resetHint =
     active && cyclePhase === 'PLAYING' && !completed && platePlayer
   const error = useGameStore((state) => state.error)
   return (
-    <div className="overlay">
+    <div
+      className="overlay"
+      data-remote-console={(active && playerAtRemote) || undefined}
+    >
       <div id="cycle-transition" aria-hidden="true" />
       <header>
         <a className="wordmark" href="./">
@@ -86,7 +90,11 @@ export function GameOverlay() {
           <span>{level.name}</span>
         </div>
       )}
-      <div className="cycle-hud" aria-label="Cycle status">
+      <div
+        className="cycle-hud"
+        data-level={currentLevel}
+        aria-label="Cycle status"
+      >
         <span>CYCLE {cycle.toString().padStart(2, '0')}</span>
         <strong>
           {Math.floor(remainingSeconds / 60)
@@ -246,11 +254,13 @@ export function GameOverlay() {
       {active && (
         <>
           <div className="crosshair" aria-hidden="true" />
-          <div className="objective" role="status">
-            {hasMemories
-              ? 'The room is the same. What happens is not.'
-              : 'Take a moment to observe.'}
-          </div>
+          {!playerAtRemote && (
+            <div className="objective" role="status">
+              {hasMemories
+                ? 'The room is the same. What happens is not.'
+                : 'Take a moment to observe.'}
+            </div>
+          )}
         </>
       )}
       <footer>

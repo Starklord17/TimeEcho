@@ -1,3 +1,4 @@
+import { pulseColor } from '../levels/emptyPulse'
 import type { PuzzleRuntime } from './PuzzleRuntime'
 import { DoorVisual } from './DoorVisual'
 import { PressurePlateVisual } from './PressurePlateVisual'
@@ -69,8 +70,15 @@ export function TemporalPuzzle({
       ))}
       <DoorVisual runtimeRef={runtimeRef} open={open} />
       <PressurePlateVisual player={player} echo={echo} />
-      <group position={[-1.7, 2.65, DOOR.z + 0.174]}>
-        <PuzzleSignal active={player || echo} />
+      <group
+        position={
+          environment ? [-3.64, 1.61, -2.65] : [-1.7, 2.65, DOOR.z + 0.174]
+        }
+      >
+        <PuzzleSignal
+          active={player || echo}
+          activeColor={pulseColor(player, echo)}
+        />
       </group>
       <group visible={!environment}>
         <mesh position={[EXIT.x, 0.02, EXIT.z]}>

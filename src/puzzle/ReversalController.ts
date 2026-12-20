@@ -33,6 +33,9 @@ export class ReversalController implements PuzzleRuntime {
   get platePlayer() {
     return this.plates.some((plate) => plate.player)
   }
+  get playerAtRemote() {
+    return this.plates[2].player || this.plates[3].player
+  }
   get plateEcho() {
     return this.plates.some((plate) => plate.echo)
   }

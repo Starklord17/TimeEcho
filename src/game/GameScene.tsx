@@ -1,3 +1,11 @@
+import { backflowParts } from '../levels/backflow'
+import { BackflowEffects } from '../puzzle/BackflowEffects'
+import { triadParts } from '../levels/triad'
+import { TriadEffects } from '../puzzle/TriadEffects'
+import { splitChannels } from '../levels/splitChannels'
+import { SplitEffects } from '../puzzle/SplitEffects'
+import { emptyBands } from '../levels/emptyPulse'
+import { EmptyPulse } from '../puzzle/EmptyPulse'
 import { duskRotors } from '../levels/duskRotors'
 import { DuskEffects } from '../puzzle/DuskEffects'
 import { levelDefinition } from '../levels/levelRegistry'
@@ -27,6 +35,10 @@ export function GameScene({ levelId }: { levelId: LevelId }) {
     (scene: Parameters<typeof validateEnvironmentAsset>[0]) => {
       validateEnvironmentAsset(scene, levelId)
       if (dusk) duskRotors(scene)
+      if (levelId === 'reversal') backflowParts(scene)
+      if (levelId === 'convergence') triadParts(scene)
+      if (levelId === 'split-signal') splitChannels(scene)
+      if (levelId === 'empty-room') emptyBands(scene)
     },
     [levelId, dusk],
   )
@@ -42,6 +54,18 @@ export function GameScene({ levelId }: { levelId: LevelId }) {
       {environment ? (
         <>
           <primitive object={environment} dispose={null} />
+          {levelId === 'empty-room' && (
+            <EmptyPulse scene={environment} runtime={puzzle} loop={loop} />
+          )}
+          {levelId === 'split-signal' && (
+            <SplitEffects scene={environment} runtime={puzzle} loop={loop} />
+          )}
+          {levelId === 'convergence' && (
+            <TriadEffects scene={environment} runtime={puzzle} loop={loop} />
+          )}
+          {levelId === 'reversal' && (
+            <BackflowEffects scene={environment} runtime={puzzle} loop={loop} />
+          )}
           {dusk && <DuskEffects scene={environment} runtime={puzzle} />}
           <EnvironmentLighting
             levelId={levelId}

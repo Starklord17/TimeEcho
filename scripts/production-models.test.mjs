@@ -15,16 +15,21 @@ it('accepts the shipped models and rejects a renamed pilot export', async () => 
   ).rejects.toThrow('inventory')
 })
 
-it('rejects a substituted model in dist or in both public and dist', async () => {
-  const fake = Buffer.from('replacement')
-  await expect(
-    checkProductionModels(files, (path) =>
-      path === 'dist/models/environment/relay.glb' ? fake : readPublic(path),
-    ),
-  ).rejects.toThrow('Modified GLB')
-  await expect(
-    checkProductionModels(files, (path) =>
-      path.endsWith('/relay.glb') ? fake : readPublic(path),
-    ),
-  ).rejects.toThrow('approved Relay')
-})
+it.each(['relay', 'empty-room', 'split-signal', 'convergence', 'reversal'])(
+  'rejects a substituted %s model in dist or in both public and dist',
+  async (name) => {
+    const fake = Buffer.from('replacement')
+    await expect(
+      checkProductionModels(files, (path) =>
+        path === `dist/models/environment/${name}.glb`
+          ? fake
+          : readPublic(path),
+      ),
+    ).rejects.toThrow('Modified GLB')
+    await expect(
+      checkProductionModels(files, (path) =>
+        path.endsWith(`/${name}.glb`) ? fake : readPublic(path),
+      ),
+    ).rejects.toThrow('approved model')
+  },
+)

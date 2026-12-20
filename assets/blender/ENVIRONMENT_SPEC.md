@@ -60,7 +60,7 @@ are not runtime performance measurements.
 
 Run `blender --background --python assets/blender/export_environment.py` after
 the builder. The exporter selects only the active scene, normalizes the static
-root name, and writes `empty-room.glb`, `split-signal.glb`, `convergence.glb`,
+root name, and writes the [Empty Room](../../EMPTY_ROOM.md), [Split Signal](../../SPLIT_SIGNAL.md), [Convergence](../../CONVERGENCE.md) and [Reversal](../../REVERSAL.md) references to `output/<level-id>-blender-reference.glb`. All four runtime rooms come from Lumen. Blender writes
 `door.glb` and `plate.glb` to `public/models/environment/`. It excludes UVs,
 cameras, review lights, animations and Draco. Review scenes can be regenerated
 from the public builder and manifest on a fresh checkout.
@@ -106,8 +106,7 @@ The exporter accepts the same `--level` selector and does not overwrite shared
 props in selective mode. Its Reversal path requires an explicit local Form
 approval record. Default builds/exports retain the three established rooms.
 
-Reversal exports 6,944 static triangles across five material primitives; its GLB
-is 392,184 bytes (424,648 bytes including the shared door and plate). Its runtime
+The Blender reference contains 6,944 static triangles across five material primitives and weighs 392,184 bytes. The [Backflow](../../REVERSAL.md) runtime model comes from Lumen. Its runtime
 validator checks the 12.6 × 32.6 m outer footprint, center z=-1 and floor bottom
 y=-0.3, retaining the 14,000-triangle limit and the existing height limits. The
 other levels are checked against their own footprints. Environment loading
