@@ -103,8 +103,12 @@ blender --background assets/blender/echo.blend --python assets/blender/export_ec
 # Eight light/dark views and a Walk pose.
 blender --background assets/blender/echo.blend --python assets/blender/render_echo.py
 # Neck close-ups for Idle/Walk and the full supported pitch range.
-blender --background assets/blender/echo.blend --python assets/blender/render_echo_neck.py -- after
+blender --background assets/blender/echo.blend --python assets/blender/render_echo_neck.py -- sealed
 ```
+
+The `sealed` tag writes the current [neck references](echo-review/README.md).
+Review the renders before committing replacements. A full rebuild also creates
+legacy static views that are outside the tracked reference set.
 
 `build_echo.py` is a destructive full rebuild from the original loft definitions,
 followed by the glasses/animation upgrade. Prefer incremental editing for a source

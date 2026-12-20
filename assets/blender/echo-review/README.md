@@ -4,9 +4,23 @@ Run `pnpm dev` and open `/echo-review.html` for the puzzle fixture and the
 side-by-side Idle/Walk comparison. Controls include pause, restart, animation time,
 look orientation, light/dark backgrounds and procedural comparison.
 
-Current Blender views: `glasses-{light|dark}-{front|three-quarter|profile|back}.png`.
-`walk-three-quarter.png` shows a Walk pose. Current browser captures use the
-`runtime-motion-` prefix. Unprefixed images show the previous static model.
+## Visual references
+
+The 33 images cover the animated character and the final collar revision.
+
+| Files                        | Count | Purpose                                                          |
+| ---------------------------- | ----: | ---------------------------------------------------------------- |
+| `glasses-{light,dark}-*.png` |     8 | Front, three-quarter, profile and back views on both backgrounds |
+| `walk-three-quarter.png`     |     1 | Walk pose                                                        |
+| `runtime-motion-*.png`       |     7 | Browser playback, lighting, plate interaction and fallback       |
+| `neck-sealed-*.png`          |    12 | Blender close-ups during Idle, Walk and head turns               |
+| `runtime-neck-v2-*.png`      |     5 | Browser comparison before and after the final collar adjustment  |
+
+Use **Neck close-up** in the comparison scene to inspect the collar and lower
+head. Earlier static views and intermediate neck comparisons remain available
+in Git history at `0fab255`. Keep temporary comparisons out of the tracked set.
+
+## Verification
 
 `metrics.json` contains source measurements. Commands and the character contract
 are in [ECHO_SPEC.md](../ECHO_SPEC.md). The real GLB is checked by
@@ -16,11 +30,3 @@ acceptance playthrough.
 Generic room schemas are retained for workflow compatibility. Room gates are
 not certified for this character: floor plans and room layouts do not apply.
 Artistic acceptance of this revision remains pending.
-
-Neck correction: `neck-before-*` and `neck-after-*` use identical Blender cameras
-and poses. `runtime-neck-before.png` and `runtime-neck-after.png` show the same
-runtime view at replay time 0.2 s. Use **Neck close-up** in the comparison scene.
-
-The final collar and lower-head opacity revision uses `neck-sealed-*` Blender
-renders and `runtime-neck-v2-*` browser captures. Earlier neck images retain
-the intermediate versions for comparison.
